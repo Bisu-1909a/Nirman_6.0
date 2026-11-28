@@ -3,6 +3,14 @@ import { GOLDENHOUR_HOSPITALS, Hospital, EmergencyCategoryType } from "@/lib/dat
 export interface DBHospital extends Hospital {
   latitude: number;
   longitude: number;
+  googleMapsEmbedUrl: string;
+}
+
+export interface AllocatedStaffMember {
+  role: "Lead Emergency Physician" | "Triage Resuscitation Nurse" | "Critical Care Specialist" | "Trauma Paramedic";
+  name: string;
+  specialization: string;
+  dutyStatus: "Assigned & Standby" | "At Bay Entrance" | "Reviewing Pre-Arrival Notes";
 }
 
 export interface DBEmergencyRequest {
@@ -10,6 +18,7 @@ export interface DBEmergencyRequest {
   accessTokenHash: string;
   category: EmergencyCategoryType;
   customDescription?: string;
+  chronicConditions?: string[];
   patientContactPhone?: string;
   patientLocationName: string;
   patientLatitude?: number;
@@ -17,6 +26,7 @@ export interface DBEmergencyRequest {
   status: "submitted" | "matching" | "offers_dispatched" | "confirmed" | "cancelled" | "expired" | "no_hospital_available";
   confirmedHospitalId?: string;
   confirmedAt?: string;
+  allocatedStaff?: AllocatedStaffMember[];
   cancelledAt?: string;
   cancellationReason?: string;
   cancelledBy?: "patient" | "operator" | "system" | "hospital";
@@ -72,19 +82,40 @@ class StateRepository {
   }
 
   private seedDefaultHospitals() {
-    const defaultCoords: Record<string, { lat: number; lon: number }> = {
-      "hosp-aiims-bbsr": { lat: 20.2312, lon: 85.7725 },
-      "hosp-kims-bbsr": { lat: 20.3541, lon: 85.8192 },
-      "hosp-sum-medicare": { lat: 20.2785, lon: 85.7654 },
-      "hosp-apollo-bbsr": { lat: 20.3087, lon: 85.8321 },
+    const defaultCoords: Record<string, { lat: number; lon: number; mapsUrl: string }> = {
+      "hosp-aiims-bbsr": {
+        lat: 20.2312,
+        lon: 85.7725,
+        mapsUrl: "https://maps.google.com/maps?q=AIIMS+Bhubaneswar+Apex+Trauma+Centre+Sijua+Odisha&t=&z=15&ie=UTF8&iwloc=&output=embed",
+      },
+      "hosp-kims-bbsr": {
+        lat: 20.3541,
+        lon: 85.8192,
+        mapsUrl: "https://maps.google.com/maps?q=KIMS+Hospital+Campus+5+KIIT+Patia+Bhubaneswar&t=&z=15&ie=UTF8&iwloc=&output=embed",
+      },
+      "hosp-sum-medicare": {
+        lat: 20.2785,
+        lon: 85.7654,
+        mapsUrl: "https://maps.google.com/maps?q=SUM+Ultimate+Medicare+Ghatikia+Bhubaneswar&t=&z=15&ie=UTF8&iwloc=&output=embed",
+      },
+      "hosp-apollo-bbsr": {
+        lat: 20.3087,
+        lon: 85.8321,
+        mapsUrl: "https://maps.google.com/maps?q=Apollo+Hospitals+Sainik+School+Rd+Bhubaneswar&t=&z=15&ie=UTF8&iwloc=&output=embed",
+      },
     };
 
     for (const h of GOLDENHOUR_HOSPITALS) {
-      const coords = defaultCoords[h.id] || { lat: 20.2961, lon: 85.8245 };
+      const meta = defaultCoords[h.id] || {
+        lat: 20.2961,
+        lon: 85.8245,
+        mapsUrl: `https://maps.google.com/maps?q=${encodeURIComponent(h.name)}&t=&z=15&ie=UTF8&iwloc=&output=embed`,
+      };
       this.hospitals.set(h.id, {
         ...h,
-        latitude: coords.lat,
-        longitude: coords.lon,
+        latitude: meta.lat,
+        longitude: meta.lon,
+        googleMapsEmbedUrl: meta.mapsUrl,
       });
     }
 
@@ -100,11 +131,32 @@ class StateRepository {
       id: "GH-2026-X84",
       accessTokenHash: x84TokenHash,
       category: "Chest Pain",
+      chronicConditions: ["Hypertension (High BP)", "Type 2 Diabetes"],
       patientLocationName: "Patia Chowk, Near KIIT Square, Bhubaneswar",
       patientContactPhone: "+91 98765 43210",
       status: "confirmed",
       confirmedHospitalId: "hosp-aiims-bbsr",
       confirmedAt: new Date(Date.now() - 10 * 60 * 1000).toISOString(),
+      allocatedStaff: [
+        {
+          role: "Lead Emergency Physician",
+          name: "Dr. Arvind S. Mohapatra, MD (Emergency Medicine)",
+          specialization: "Acute Coronary Resuscitation & Interventional Triage",
+          dutyStatus: "At Bay Entrance",
+        },
+        {
+          role: "Triage Resuscitation Nurse",
+          name: "Sister Priyadarshini Jena, B.Sc Nursing",
+          specialization: "Advanced Cardiac Life Support (ACLS)",
+          dutyStatus: "Assigned & Standby",
+        },
+        {
+          role: "Critical Care Specialist",
+          name: "Dr. K. N. Tripathy, DM (Cardiology)",
+          specialization: "Emergency Cath Lab & STEMI Activation",
+          dutyStatus: "Reviewing Pre-Arrival Notes",
+        },
+      ],
       expiresAt: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
       createdAt: new Date(Date.now() - 10 * 60 * 1000).toISOString(),
       updatedAt: new Date().toISOString(),
@@ -158,11 +210,32 @@ class StateRepository {
       accessTokenHash: ns42TokenHash,
       category: "Not Sure / Other Emergency",
       customDescription: "Severe acute abdominal pain with sudden high fever and vomiting for 2 hours.",
+      chronicConditions: ["Asthma / Chronic Respiratory", "Previous Abdominal Surgery"],
       patientLocationName: "Khandagiri Square, NH-16, Bhubaneswar",
       patientContactPhone: "+91 91234 56789",
       status: "confirmed",
       confirmedHospitalId: "hosp-kims-bbsr",
       confirmedAt: new Date(Date.now() - 5 * 60 * 1000).toISOString(),
+      allocatedStaff: [
+        {
+          role: "Lead Emergency Physician",
+          name: "Dr. B. K. Patnaik, MD (Emergency Medicine)",
+          specialization: "Acute Abdomen & Toxicological Resuscitation",
+          dutyStatus: "At Bay Entrance",
+        },
+        {
+          role: "Triage Resuscitation Nurse",
+          name: "Sister Rina Pradhan, B.Sc Nursing",
+          specialization: "Acute Sepsis & IV Access Protocol",
+          dutyStatus: "Assigned & Standby",
+        },
+        {
+          role: "Critical Care Specialist",
+          name: "Dr. S. Mohanty, MS (General & Trauma Surgery)",
+          specialization: "Emergency Laparotomy & Acute Abdominal Triage",
+          dutyStatus: "Reviewing Pre-Arrival Notes",
+        },
+      ],
       expiresAt: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
       createdAt: new Date(Date.now() - 5 * 60 * 1000).toISOString(),
       updatedAt: new Date().toISOString(),

@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useState, Suspense } from "react";
+import React, { useState, useMemo, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { GOLDENHOUR_HOSPITALS, Hospital, EmergencyCategoryType } from "@/lib/data/mockStore";
+import { matchHospitalsForEmergency } from "@/lib/services/matchingService";
 import { 
   HeartPulse, 
   Brain, 
@@ -19,7 +20,10 @@ import {
   VolumeX, 
   Languages, 
   CheckCircle2, 
-  AlertTriangle 
+  AlertTriangle,
+  Activity,
+  ShieldCheck,
+  Stethoscope
 } from "lucide-react";
 
 function PatientStartContent() {
@@ -33,29 +37,80 @@ function PatientStartContent() {
   // Emergency Categories state
   const [selectedCategory, setSelectedCategory] = useState<EmergencyCategoryType>(initialCategory);
   const [customDescription, setCustomDescription] = useState<string>("");
+
+  // Chronic Details state
+  const [selectedChronic, setSelectedChronic] = useState<string[]>([]);
+  const [otherChronicInput, setOtherChronicInput] = useState<string>("");
+
+  // User Location State (Any custom location typed by user)
   const [selectedLocation, setSelectedLocation] = useState<string>("Patia Chowk, near KIIT Square");
   const [isReadingAloud, setIsReadingAloud] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [patientPhone, setPatientPhone] = useState<string>("");
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  // Urban Landmark locations in Bhubaneswar
-  const locations = [
-    { name: "Patia Chowk, near KIIT Square", zone: "Bhubaneswar North" },
-    { name: "Khandagiri Square, NH-16", zone: "Bhubaneswar West" },
-    { name: "Saheed Nagar / Vani Vihar", zone: "Bhubaneswar Central" },
-    { name: "Nayapalli / Jayadev Vihar", zone: "Bhubaneswar Central" },
-    { name: "Old Town / Lingaraj Temple Area", zone: "Bhubaneswar South" },
+  // Common chronic condition choices
+  const chronicOptions = [
+    { id: "Diabetes", label: "Type 2 Diabetes (Sugar)" },
+    { id: "Hypertension", label: "Hypertension (High BP)" },
+    { id: "Asthma / Respiratory", label: "Asthma / COPD / Respiratory" },
+    { id: "Heart Disease", label: "Heart Disease / Previous Stent / CAD" },
+    { id: "Kidney Disease", label: "Chronic Kidney Disease" },
+    { id: "Blood Thinners", label: "Taking Blood Thinners (Aspirin/Warfarin)" },
+    { id: "None", label: "No Known Chronic Illness" },
   ];
 
-  // Matched hospitals filtered by category
-  const suitableHospitals = GOLDENHOUR_HOSPITALS.filter(h =>
-    h.supportedCategories.includes(selectedCategory) && h.status !== "divert"
-  );
+  const handleToggleChronic = (id: string) => {
+    if (id === "None") {
+      setSelectedChronic(["None"]);
+      return;
+    }
+    const filtered = selectedChronic.filter((c) => c !== "None");
+    if (filtered.includes(id)) {
+      setSelectedChronic(filtered.filter((c) => c !== id));
+    } else {
+      setSelectedChronic([...filtered, id]);
+    }
+  };
+
+  // Quick landmark shortcuts
+  const popularLocations = [
+    "Patia Chowk, near KIIT Square",
+    "Khandagiri Square, NH-16",
+    "Saheed Nagar / Vani Vihar",
+    "Nayapalli / Jayadev Vihar",
+    "Chandrasekharpur / Damana",
+    "Old Town / Lingaraj Area",
+  ];
+
+  // Matched hospitals strictly within 15 km radius based on user's entered location
+  const candidateMatches = useMemo(() => {
+    return matchHospitalsForEmergency(
+      selectedCategory,
+      selectedLocation,
+      undefined,
+      undefined,
+      undefined,
+      15 // Strict 15 km radius
+    );
+  }, [selectedCategory, selectedLocation]);
+
+  const acceptingHospitals = useMemo(() => {
+    return candidateMatches.filter((m) => m.isEligible);
+  }, [candidateMatches]);
 
   const [selectedHospitalId, setSelectedHospitalId] = useState<string>(
-    suitableHospitals[0]?.id || GOLDENHOUR_HOSPITALS[0].id
+    acceptingHospitals[0]?.hospital.id || GOLDENHOUR_HOSPITALS[0].id
   );
 
-  const matchedHospital = suitableHospitals.find(h => h.id === selectedHospitalId) || suitableHospitals[0];
+  // Keep selectedHospitalId synchronized when category or location changes
+  React.useEffect(() => {
+    if (acceptingHospitals.length > 0 && !acceptingHospitals.some((m) => m.hospital.id === selectedHospitalId)) {
+      setSelectedHospitalId(acceptingHospitals[0].hospital.id);
+    }
+  }, [acceptingHospitals, selectedHospitalId]);
+
+  const matchedHospital = acceptingHospitals.find((m) => m.hospital.id === selectedHospitalId)?.hospital || acceptingHospitals[0]?.hospital || GOLDENHOUR_HOSPITALS[0];
 
   // Read Aloud / TTS Accessibility Feature
   const handleReadAloud = () => {
@@ -70,7 +125,8 @@ function PatientStartContent() {
       return;
     }
 
-    const textToSpeak = `GoldenHour Emergency Intake. Selected emergency category: ${selectedCategory}. Location: ${selectedLocation}. Recommended hospital: ${matchedHospital?.name || "AIIMS Trauma Centre"}. Travel time estimate: ${matchedHospital?.etaMinutes || "10 minutes"}. Facilities like emergency beds and intensive care are confirmed available. Click dispatch to notify the hospital emergency room now.`;
+    const chronicText = selectedChronic.length > 0 ? `Chronic conditions noted: ${selectedChronic.join(", ")}.` : "";
+    const textToSpeak = `GoldenHour Emergency Intake. Selected category: ${selectedCategory}. Location: ${selectedLocation}. ${chronicText} Recommended receiving hospital: ${matchedHospital?.name || "AIIMS Trauma Centre"}. All facilities verified available within 15 kilometer radius. Click dispatch to notify the hospital emergency room now.`;
     const utterance = new SpeechSynthesisUtterance(textToSpeak);
     utterance.rate = 0.95;
     utterance.onend = () => setIsReadingAloud(false);
@@ -78,9 +134,6 @@ function PatientStartContent() {
     window.speechSynthesis.speak(utterance);
     setIsReadingAloud(true);
   };
-
-  const [patientPhone, setPatientPhone] = useState<string>("");
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -92,6 +145,17 @@ function PatientStartContent() {
       return;
     }
 
+    if (!selectedLocation.trim()) {
+      alert("Please enter the patient's current location or neighborhood.");
+      return;
+    }
+
+    // Combine structured chronic chips and custom text
+    const finalChronicConditions = [...selectedChronic];
+    if (otherChronicInput.trim()) {
+      finalChronicConditions.push(otherChronicInput.trim());
+    }
+
     setIsSubmitting(true);
     try {
       const response = await fetch("/api/requests", {
@@ -100,8 +164,9 @@ function PatientStartContent() {
         body: JSON.stringify({
           category: selectedCategory,
           customDescription: customDescription.trim() || undefined,
+          chronicConditions: finalChronicConditions.length > 0 ? finalChronicConditions : undefined,
           patientContactPhone: patientPhone.trim() || undefined,
-          patientLocationName: selectedLocation,
+          patientLocationName: selectedLocation.trim(),
           hospitalPreferenceId: selectedHospitalId,
         }),
       });
@@ -142,7 +207,6 @@ function PatientStartContent() {
       desc: "Retrosternal crushing pain, left arm radiation, sweating",
       icon: HeartPulse,
       badge: "Cardiac",
-      color: "border-[#3B62AB] bg-[#FFF6F2] text-[#1A2433]",
       iconBg: "bg-[#DAE9C6] text-[#2C471E]",
     },
     {
@@ -151,7 +215,6 @@ function PatientStartContent() {
       desc: "Face drooping, arm weakness, slurred speech",
       icon: Brain,
       badge: "Code Stroke",
-      color: "border-[#3B62AB] bg-[#FFF6F2] text-[#1A2433]",
       iconBg: "bg-[#DAE9C6] text-[#2C471E]",
     },
     {
@@ -160,7 +223,6 @@ function PatientStartContent() {
       desc: "Major uncontrolled hemorrhage, accident, deep wounds",
       icon: Droplet,
       badge: "Trauma",
-      color: "border-[#3B62AB] bg-[#FFF6F2] text-[#1A2433]",
       iconBg: "bg-[#DAE9C6] text-[#2C471E]",
     },
     {
@@ -169,7 +231,6 @@ function PatientStartContent() {
       desc: "Unable to breathe or speak, gasping, severe asthma",
       icon: Wind,
       badge: "Airway",
-      color: "border-[#3B62AB] bg-[#FFF6F2] text-[#1A2433]",
       iconBg: "bg-[#DAE9C6] text-[#2C471E]",
     },
     {
@@ -178,7 +239,6 @@ function PatientStartContent() {
       desc: "Abdominal pain, seizures, burns, poisoning, or other symptoms",
       icon: HelpCircle,
       badge: "Custom Description",
-      color: "border-[#3B62AB] bg-[#FFF6F2] text-[#1A2433]",
       iconBg: "bg-[#DAE9C6] text-[#2C471E]",
     },
   ];
@@ -193,7 +253,7 @@ function PatientStartContent() {
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#DAE9C6] text-[#2C471E] text-xs font-bold uppercase tracking-wider mb-2 border border-[#B8CE9E]">
               <span>Patient Emergency Form</span>
               <span>•</span>
-              <span>Zero-Install</span>
+              <span>15 km Radius Matching</span>
             </div>
             <h1 className="text-3xl font-serif font-bold text-[#1A2433] tracking-tight">
               Pre-Arrival Emergency Notice
@@ -251,16 +311,16 @@ function PatientStartContent() {
         {/* Notice for Patient */}
         <div className="p-4 rounded-2xl bg-white border border-[#F3E5DD] text-xs text-slate-700 flex items-center gap-2.5">
           <CheckCircle2 className="w-4 h-4 text-[#3B62AB] shrink-0" />
-          <span>No login or personal identity required. You only share what is needed for the hospital to prepare.</span>
+          <span>Zero-login pre-arrival dispatch. Real-time matching within 15 km of your entered location.</span>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-8">
           
-          {/* STEP 1: Emergency Category Selection (5 OPTIONS!) */}
+          {/* STEP 1: Emergency Category Selection */}
           <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#F3E5DD] shadow-sm space-y-4">
             <div className="flex items-center justify-between">
               <span className="text-xs font-mono font-bold text-slate-500 uppercase tracking-wider">
-                STEP 1 OF 3 • SELECT EMERGENCY TYPE
+                STEP 1 OF 4 • SELECT EMERGENCY TYPE
               </span>
               <span className="text-xs text-[#2C471E] font-bold bg-[#DAE9C6] px-2.5 py-0.5 rounded-full border border-[#B8CE9E]">
                 5 Options Available
@@ -280,13 +340,7 @@ function PatientStartContent() {
                   <button
                     key={cat.id}
                     type="button"
-                    onClick={() => {
-                      setSelectedCategory(cat.id);
-                      const newSuitable = GOLDENHOUR_HOSPITALS.filter(h => h.supportedCategories.includes(cat.id));
-                      if (newSuitable.length > 0 && !newSuitable.some(h => h.id === selectedHospitalId)) {
-                        setSelectedHospitalId(newSuitable[0].id);
-                      }
-                    }}
+                    onClick={() => setSelectedCategory(cat.id)}
                     className={`p-4 rounded-2xl border-2 text-left transition-all flex flex-col justify-between ${
                       isSelected
                         ? "border-[#3B62AB] ring-4 ring-[#3B62AB]/15 bg-[#FFF6F2] shadow-xs"
@@ -333,7 +387,7 @@ function PatientStartContent() {
                 <div className="flex items-center gap-2">
                   <HelpCircle className="w-4 h-4 text-[#3B62AB]" />
                   <label className="text-xs font-serif font-bold text-[#1A2433] uppercase tracking-wider block">
-                    Describe Patient Symptoms / Emergency in Your Own Words (Required)
+                    Describe Patient Symptoms in Your Own Words (Required)
                   </label>
                 </div>
                 <textarea
@@ -345,135 +399,213 @@ function PatientStartContent() {
                   className="w-full px-4 py-3 rounded-xl border border-[#F3E5DD] bg-white text-sm text-[#1A2433] focus:outline-none focus:ring-2 focus:ring-[#3B62AB]"
                 />
                 <p className="text-[11px] text-slate-600">
-                  This description will be forwarded directly to the receiving hospital&apos;s triage desk so doctors are pre-briefed.
+                  This description will be forwarded directly to the receiving hospital triage desk so doctors are pre-briefed.
                 </p>
               </div>
             )}
           </div>
 
-          {/* STEP 2: Location Selection */}
+          {/* STEP 2: Chronic Medical Details Input (Requested by User) */}
           <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#F3E5DD] shadow-sm space-y-4">
-            <span className="text-xs font-mono font-bold text-slate-500 uppercase tracking-wider block">
-              STEP 2 OF 3 • YOUR CURRENT LOCATION
-            </span>
-            <h2 className="text-xl font-serif font-bold text-[#1A2433]">
-              Where is the patient right now?
-            </h2>
-
-            <div className="p-3 bg-[#DAE9C6]/40 rounded-xl text-xs text-[#2C471E] flex items-center gap-2 border border-[#B8CE9E]">
-              <Navigation className="w-4 h-4 text-[#3B62AB] shrink-0" />
-              <span>Location: Bhubaneswar Urban Metropolitan Zone</span>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
-              {locations.map((loc) => (
-                <button
-                  key={loc.name}
-                  type="button"
-                  onClick={() => setSelectedLocation(loc.name)}
-                  className={`p-3.5 rounded-xl border text-xs text-left font-medium transition-all ${
-                    selectedLocation === loc.name
-                      ? "border-[#3B62AB] bg-[#FFF6F2] text-[#3B62AB] font-bold"
-                      : "border-[#F3E5DD] hover:bg-[#FFF6F2] text-slate-700"
-                  }`}
-                >
-                  <div className="flex items-center gap-1.5">
-                    <MapPin className="w-3.5 h-3.5 text-[#3B62AB] shrink-0" />
-                    <span>{loc.name}</span>
-                  </div>
-                  <span className="text-[10px] text-slate-500 block mt-1">{loc.zone}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* STEP 3: Suitable Hospitals (NO NUMBERS, ONLY AVAILABLE / NOT AVAILABLE) */}
-          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#F3E5DD] shadow-sm space-y-4">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-mono font-bold text-slate-500 uppercase tracking-wider">
-                STEP 3 OF 3 • CHOOSE RECEIVING HOSPITAL
+            <div>
+              <span className="text-xs font-mono font-bold text-slate-500 uppercase tracking-wider block">
+                STEP 2 OF 4 • PATIENT CHRONIC DETAILS
               </span>
-              <span className="text-xs font-bold text-[#2C471E] bg-[#DAE9C6] px-2.5 py-0.5 rounded-full border border-[#B8CE9E]">
-                {suitableHospitals.length} Available Centres
-              </span>
+              <h2 className="text-xl font-serif font-bold text-[#1A2433] mt-1">
+                Pre-Existing Chronic Conditions & Medical History
+              </h2>
+              <p className="text-xs text-slate-600 mt-1">
+                Select any existing conditions so the incoming emergency team can prepare appropriate medications, monitoring equipment, and contraindication precautions before you arrive.
+              </p>
             </div>
 
-            <h2 className="text-xl font-serif font-bold text-[#1A2433]">
-              Select Receiving Hospital
-            </h2>
-
-            <div className="space-y-3 pt-1">
-              {suitableHospitals.map((h) => {
-                const isSelected = h.id === matchedHospital.id;
-
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+              {chronicOptions.map((opt) => {
+                const isChecked = selectedChronic.includes(opt.id);
                 return (
                   <button
-                    key={h.id}
+                    key={opt.id}
                     type="button"
-                    onClick={() => setSelectedHospitalId(h.id)}
-                    className={`w-full p-5 rounded-2xl border-2 text-left transition-all ${
-                      isSelected
-                        ? "border-[#3B62AB] bg-[#FFF6F2] ring-2 ring-[#3B62AB]/15 shadow-xs"
-                        : "border-[#F3E5DD] hover:border-[#3B62AB]/40 bg-white"
+                    onClick={() => handleToggleChronic(opt.id)}
+                    className={`p-3 rounded-xl border text-xs font-semibold text-left transition-all flex items-center justify-between ${
+                      isChecked
+                        ? "border-[#3B62AB] bg-[#DAE9C6]/50 text-[#1A2433]"
+                        : "border-[#F3E5DD] hover:bg-[#FFF6F2] text-slate-700"
                     }`}
                   >
-                    <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <h3 className="text-base font-serif font-bold text-[#1A2433]">{h.name}</h3>
-                          {isSelected && (
-                            <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#3B62AB] text-white">
-                              Recommended Match
-                            </span>
-                          )}
-                        </div>
-                        <p className="text-xs text-slate-500 mt-1 flex items-center gap-1">
-                          <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                          <span>{h.distanceKm} km away • {h.etaMinutes} travel ETA</span>
-                        </p>
-                      </div>
-
-                      <span className="px-3 py-1 rounded-full text-xs font-bold bg-[#DAE9C6] text-[#2C471E] border border-[#B8CE9E] shrink-0">
-                        Accepting Patients
-                      </span>
-                    </div>
-
-                    {/* Facility Availability Status (NO NUMBERS! Available / Not Available ONLY) */}
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3 pt-3 border-t border-[#F3E5DD] text-[11px]">
-                      <div className="p-2 bg-[#FFF6F2] rounded-lg flex items-center justify-between border border-[#F3E5DD]">
-                        <span className="text-slate-700">Emergency Beds:</span>
-                        <span className="font-bold text-[#2C471E] bg-[#DAE9C6] px-1.5 py-0.5 rounded">{h.availability.emergencyBeds}</span>
-                      </div>
-                      <div className="p-2 bg-[#FFF6F2] rounded-lg flex items-center justify-between border border-[#F3E5DD]">
-                        <span className="text-slate-700">ICU Beds:</span>
-                        <span className="font-bold text-[#2C471E] bg-[#DAE9C6] px-1.5 py-0.5 rounded">{h.availability.icuBeds}</span>
-                      </div>
-                      <div className="p-2 bg-[#FFF6F2] rounded-lg flex items-center justify-between border border-[#F3E5DD]">
-                        <span className="text-slate-700">Ventilators:</span>
-                        <span className="font-bold text-[#2C471E] bg-[#DAE9C6] px-1.5 py-0.5 rounded">{h.availability.ventilators}</span>
-                      </div>
-                      <div className="p-2 bg-[#FFF6F2] rounded-lg flex items-center justify-between border border-[#F3E5DD]">
-                        <span className="text-slate-700">Oxygen:</span>
-                        <span className="font-bold text-[#2C471E] bg-[#DAE9C6] px-1.5 py-0.5 rounded">{h.availability.oxygenSupport}</span>
-                      </div>
-                    </div>
+                    <span>{opt.label}</span>
+                    <span className={`w-4 h-4 rounded border flex items-center justify-center text-[10px] ${
+                      isChecked ? "bg-[#3B62AB] border-[#3B62AB] text-white" : "border-slate-300 bg-white"
+                    }`}>
+                      {isChecked ? "✓" : ""}
+                    </span>
                   </button>
                 );
               })}
             </div>
+
+            <div className="pt-2">
+              <label className="text-xs font-bold text-[#1A2433] block mb-1">
+                Other Chronic Conditions / Ongoing Medications (Optional)
+              </label>
+              <input
+                type="text"
+                value={otherChronicInput}
+                onChange={(e) => setOtherChronicInput(e.target.value)}
+                placeholder="e.g. Taking Ecosprin daily, Penicillin allergy, Pacemaker implanted 2023..."
+                className="w-full px-4 py-3 rounded-xl border border-[#F3E5DD] bg-[#FFF6F2] text-sm text-[#1A2433] focus:outline-none focus:ring-2 focus:ring-[#3B62AB]"
+              />
+            </div>
           </div>
 
-          {/* Optional Contact Phone & Error Banner */}
+          {/* STEP 3: Patient Location Input (Any Custom Location within 15 km) */}
           <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#F3E5DD] shadow-sm space-y-4">
             <div>
               <span className="text-xs font-mono font-bold text-slate-500 uppercase tracking-wider block">
-                OPTIONAL CONTACT • COORDINATION
+                STEP 3 OF 4 • CURRENT LOCATION (WITHIN 15 KM RADIUS)
               </span>
-              <h2 className="text-lg font-serif font-bold text-[#1A2433] mt-1">
-                Emergency Contact Number (Optional)
+              <h2 className="text-xl font-serif font-bold text-[#1A2433] mt-1">
+                Where is the patient right now?
               </h2>
               <p className="text-xs text-slate-600 mt-1">
-                Only the confirmed receiving emergency hospital will be able to see this number for arrival coordination.
+                Enter your street, neighborhood, colony, or landmark. Hospitals within a 15 km driving radius will be matched.
+              </p>
+            </div>
+
+            {/* Custom Location Text Input */}
+            <div className="space-y-2">
+              <div className="relative">
+                <MapPin className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#3B62AB]" />
+                <input
+                  type="text"
+                  required
+                  value={selectedLocation}
+                  onChange={(e) => setSelectedLocation(e.target.value)}
+                  placeholder="Type any street, area or landmark (e.g. Near Infocity, Patia / Saheed Nagar / Master Canteen)..."
+                  className="w-full pl-11 pr-4 py-3.5 rounded-2xl border-2 border-[#3B62AB]/40 bg-[#FFF6F2] text-sm font-semibold text-[#1A2433] focus:outline-none focus:ring-2 focus:ring-[#3B62AB]"
+                />
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1.5 pt-1 text-xs">
+                <span className="text-slate-500 font-medium">Quick suggestions:</span>
+                {popularLocations.map((loc) => (
+                  <button
+                    key={loc}
+                    type="button"
+                    onClick={() => setSelectedLocation(loc)}
+                    className="px-2.5 py-1 rounded-full bg-white border border-[#F3E5DD] hover:bg-[#DAE9C6] text-slate-700 text-[11px] transition-colors"
+                  >
+                    {loc.split(",")[0]}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* STEP 4: Real Hospitals Ready & Accepting Requests within 15 km */}
+          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#F3E5DD] shadow-sm space-y-4">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-mono font-bold text-slate-500 uppercase tracking-wider">
+                STEP 4 OF 4 • HOSPITALS READY & ACCEPTING
+              </span>
+              <span className="text-xs font-bold text-[#2C471E] bg-[#DAE9C6] px-2.5 py-0.5 rounded-full border border-[#B8CE9E]">
+                {acceptingHospitals.length} Ready Within 15 km
+              </span>
+            </div>
+
+            <div>
+              <h2 className="text-xl font-serif font-bold text-[#1A2433]">
+                Hospitals Ready to Accept Emergency Treatment
+              </h2>
+              <p className="text-xs text-slate-600 mt-1">
+                These accredited hospitals in your area have verified readiness for <strong>{selectedCategory}</strong> and are ready to receive the alert. Click one to confirm your preferred destination.
+              </p>
+            </div>
+
+            <div className="space-y-3 pt-1">
+              {acceptingHospitals.length > 0 ? (
+                acceptingHospitals.map((match) => {
+                  const h = match.hospital;
+                  const isSelected = h.id === selectedHospitalId;
+
+                  return (
+                    <button
+                      key={h.id}
+                      type="button"
+                      onClick={() => setSelectedHospitalId(h.id)}
+                      className={`w-full p-5 rounded-2xl border-2 text-left transition-all ${
+                        isSelected
+                          ? "border-[#3B62AB] bg-[#FFF6F2] ring-2 ring-[#3B62AB]/20 shadow-sm"
+                          : "border-[#F3E5DD] hover:border-[#3B62AB]/40 bg-white"
+                      }`}
+                    >
+                      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <h3 className="text-base font-serif font-bold text-[#1A2433]">{h.name}</h3>
+                            {isSelected && (
+                              <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#3B62AB] text-white">
+                                Selected Destination
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-xs text-slate-500 mt-1 flex items-center gap-1">
+                            <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                            <span>{h.address} • Landmark: {h.landmark}</span>
+                          </p>
+                          <p className="text-xs text-[#3B62AB] font-bold mt-1">
+                            {match.distanceKm} km from your location • {match.etaMinutes} driving ETA
+                          </p>
+                        </div>
+
+                        <span className="px-3 py-1 rounded-full text-xs font-bold bg-[#DAE9C6] text-[#2C471E] border border-[#B8CE9E] shrink-0 flex items-center gap-1.5">
+                          <span className="w-2 h-2 rounded-full bg-[#3B62AB] animate-pulse" />
+                          <span>Ready to Accept</span>
+                        </span>
+                      </div>
+
+                      {/* Real Available Resources (No Numbers!) */}
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3 pt-3 border-t border-[#F3E5DD] text-[11px]">
+                        <div className="p-2 bg-[#FFF6F2] rounded-lg flex items-center justify-between border border-[#F3E5DD]">
+                          <span className="text-slate-700">Emergency Beds:</span>
+                          <span className="font-bold text-[#2C471E] bg-[#DAE9C6] px-1.5 py-0.5 rounded">{h.availability.emergencyBeds}</span>
+                        </div>
+                        <div className="p-2 bg-[#FFF6F2] rounded-lg flex items-center justify-between border border-[#F3E5DD]">
+                          <span className="text-slate-700">ICU Beds:</span>
+                          <span className="font-bold text-[#2C471E] bg-[#DAE9C6] px-1.5 py-0.5 rounded">{h.availability.icuBeds}</span>
+                        </div>
+                        <div className="p-2 bg-[#FFF6F2] rounded-lg flex items-center justify-between border border-[#F3E5DD]">
+                          <span className="text-slate-700">Ventilators:</span>
+                          <span className="font-bold text-[#2C471E] bg-[#DAE9C6] px-1.5 py-0.5 rounded">{h.availability.ventilators}</span>
+                        </div>
+                        <div className="p-2 bg-[#FFF6F2] rounded-lg flex items-center justify-between border border-[#F3E5DD]">
+                          <span className="text-slate-700">Oxygen Support:</span>
+                          <span className="font-bold text-[#2C471E] bg-[#DAE9C6] px-1.5 py-0.5 rounded">{h.availability.oxygenSupport}</span>
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })
+              ) : (
+                <div className="p-6 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs text-center space-y-1">
+                  <p className="font-bold">No hospitals found within 15 km of &quot;{selectedLocation}&quot;.</p>
+                  <p>Please widen your location or call 112 directly for ambulance coordination.</p>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Optional Contact Phone & Error Banner */}
+          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#F3E5DD] shadow-sm space-y-3">
+            <div>
+              <span className="text-xs font-mono font-bold text-slate-500 uppercase tracking-wider block">
+                OPTIONAL CONTACT • DIRECT COORDINATION
+              </span>
+              <h2 className="text-lg font-serif font-bold text-[#1A2433] mt-1">
+                Emergency Phone Number (Optional)
+              </h2>
+              <p className="text-xs text-slate-600 mt-1">
+                Only the confirmed receiving emergency hospital will be able to see this number for direct arrival coordination.
               </p>
             </div>
             <div>
@@ -504,7 +636,7 @@ function PatientStartContent() {
               {isSubmitting ? (
                 <>
                   <span className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent" />
-                  <span>Notifying Receiving Emergency Room...</span>
+                  <span>Notifying Receiving Hospital Emergency Bay...</span>
                 </>
               ) : (
                 <>
@@ -514,7 +646,7 @@ function PatientStartContent() {
               )}
             </button>
             <p className="text-center text-xs text-slate-500">
-              The hospital emergency department will receive your category and symptom details to prepare for your arrival.
+              The hospital emergency department will receive your category, symptoms, chronic history, and ETA to prepare before arrival.
             </p>
           </div>
 

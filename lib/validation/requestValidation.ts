@@ -3,6 +3,7 @@ import { EmergencyCategoryType } from "@/lib/data/mockStore";
 export interface EmergencyRequestInput {
   category: EmergencyCategoryType;
   customDescription?: string;
+  chronicConditions?: string[];
   patientContactPhone?: string;
   patientLocationName: string;
   patientLatitude?: number;
@@ -102,6 +103,21 @@ export function validateEmergencyRequest(input: any): ValidationResult<Emergency
     }
   }
 
+  // 6. Chronic Medical Details / Conditions (Optional list of pre-existing conditions)
+  let chronicConditions: string[] = [];
+  if (Array.isArray(input.chronicConditions)) {
+    chronicConditions = input.chronicConditions
+      .map((c: any) => String(c).replace(/<[^>]*>?/gm, "").trim())
+      .filter((c: string) => c.length > 0 && c.length <= 100)
+      .slice(0, 10); // Limit to top 10 conditions
+  } else if (typeof input.chronicConditions === "string" && input.chronicConditions.trim()) {
+    chronicConditions = input.chronicConditions
+      .split(",")
+      .map((c: string) => c.replace(/<[^>]*>?/gm, "").trim())
+      .filter((c: string) => c.length > 0)
+      .slice(0, 10);
+  }
+
   const isValid = Object.keys(errors).length === 0;
 
   return {
@@ -111,6 +127,7 @@ export function validateEmergencyRequest(input: any): ValidationResult<Emergency
       ? {
           category,
           customDescription: customDescription || undefined,
+          chronicConditions: chronicConditions.length > 0 ? chronicConditions : undefined,
           patientContactPhone: phone || undefined,
           patientLocationName: locationName,
           patientLatitude: lat,
