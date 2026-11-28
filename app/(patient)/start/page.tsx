@@ -79,8 +79,12 @@ function PatientStartContent() {
     setIsReadingAloud(true);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const [patientPhone, setPatientPhone] = useState<string>("");
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setErrorMessage(null);
 
     // If "Not Sure" selected, ensure description is provided
     if (selectedCategory === "Not Sure / Other Emergency" && !customDescription.trim()) {
@@ -89,10 +93,46 @@ function PatientStartContent() {
     }
 
     setIsSubmitting(true);
-    setTimeout(() => {
-      const generatedId = selectedCategory === "Not Sure / Other Emergency" ? "GH-2026-NS42" : "GH-2026-X84";
-      router.push(`/track?id=${generatedId}`);
-    }, 900);
+    try {
+      const response = await fetch("/api/requests", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          category: selectedCategory,
+          customDescription: customDescription.trim() || undefined,
+          patientContactPhone: patientPhone.trim() || undefined,
+          patientLocationName: selectedLocation,
+          hospitalPreferenceId: selectedHospitalId,
+        }),
+      });
+
+      const resData = await response.json();
+      if (!response.ok || !resData.success) {
+        const errorText = resData.error || (resData.errors ? Object.values(resData.errors).join(". ") : "Failed to submit request.");
+        setErrorMessage(errorText);
+        setIsSubmitting(false);
+        return;
+      }
+
+      const { requestId, accessToken } = resData.data;
+
+      // Secure client storage for guest authorization token
+      if (typeof window !== "undefined" && accessToken) {
+        try {
+          localStorage.setItem(`gh_token_${requestId}`, accessToken);
+          sessionStorage.setItem(`gh_token_${requestId}`, accessToken);
+          sessionStorage.setItem("gh_active_token", accessToken);
+        } catch {
+          // LocalStorage fallback
+        }
+      }
+
+      router.push(`/track?id=${requestId}`);
+    } catch (err: any) {
+      console.error("Submission error:", err);
+      setErrorMessage("Network error connecting to emergency coordination service. Please retry or call 112 directly.");
+      setIsSubmitting(false);
+    }
   };
 
   const categories = [
@@ -422,6 +462,37 @@ function PatientStartContent() {
               })}
             </div>
           </div>
+
+          {/* Optional Contact Phone & Error Banner */}
+          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#F3E5DD] shadow-sm space-y-4">
+            <div>
+              <span className="text-xs font-mono font-bold text-slate-500 uppercase tracking-wider block">
+                OPTIONAL CONTACT • COORDINATION
+              </span>
+              <h2 className="text-lg font-serif font-bold text-[#1A2433] mt-1">
+                Emergency Contact Number (Optional)
+              </h2>
+              <p className="text-xs text-slate-600 mt-1">
+                Only the confirmed receiving emergency hospital will be able to see this number for arrival coordination.
+              </p>
+            </div>
+            <div>
+              <input
+                type="tel"
+                value={patientPhone}
+                onChange={(e) => setPatientPhone(e.target.value)}
+                placeholder="e.g. +91 98765 43210 (Mobile Number)"
+                className="w-full px-4 py-3 rounded-xl border border-[#F3E5DD] bg-[#FFF6F2] text-sm text-[#1A2433] focus:outline-none focus:ring-2 focus:ring-[#3B62AB]"
+              />
+            </div>
+          </div>
+
+          {errorMessage && (
+            <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold flex items-center gap-2">
+              <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
+              <span>{errorMessage}</span>
+            </div>
+          )}
 
           {/* Action Submission */}
           <div className="space-y-3">

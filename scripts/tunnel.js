@@ -1,5 +1,13 @@
 const localtunnel = require("localtunnel");
 
+process.on("uncaughtException", (err) => {
+  console.log("Caught exception:", err.message);
+});
+
+process.on("unhandledRejection", (err) => {
+  console.log("Unhandled rejection:", err?.message || err);
+});
+
 async function run() {
   while (true) {
     try {
@@ -26,8 +34,8 @@ async function run() {
     } catch (err) {
       console.error("Connection error:", err.message);
     }
-    console.log("Reconnecting in 3 seconds...");
-    await new Promise((r) => setTimeout(r, 3000));
+    console.log("Reconnecting in 5 seconds...");
+    await new Promise((r) => setTimeout(r, 5000));
   }
 }
 
