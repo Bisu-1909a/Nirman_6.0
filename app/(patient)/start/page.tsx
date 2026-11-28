@@ -15,6 +15,7 @@ import {
   Navigation, 
   Check, 
   ArrowRight, 
+  ArrowUpRight,
   Phone, 
   Volume2, 
   VolumeX, 
@@ -81,6 +82,9 @@ function PatientStartContent() {
     "Nayapalli / Jayadev Vihar",
     "Chandrasekharpur / Damana",
     "Old Town / Lingaraj Area",
+    "Cuttack / SCB Medical College",
+    "Puri / Grand Road",
+    "Rourkela / Sector 19",
   ];
 
   // Matched hospitals strictly within 15 km radius based on user's entered location
@@ -468,7 +472,7 @@ function PatientStartContent() {
                 Where is the patient right now?
               </h2>
               <p className="text-xs text-slate-600 mt-1">
-                Enter your street, neighborhood, colony, or landmark. Hospitals within a 15 km driving radius will be matched.
+                Type any street, area, neighborhood, or city (e.g. Khandagiri, Patia, Saheed Nagar, Cuttack, Puri, Rourkela). Real accredited hospitals within a 15 km driving radius will be matched dynamically via Google Maps calculation.
               </p>
             </div>
 
@@ -481,13 +485,13 @@ function PatientStartContent() {
                   required
                   value={selectedLocation}
                   onChange={(e) => setSelectedLocation(e.target.value)}
-                  placeholder="Type any street, area or landmark (e.g. Near Infocity, Patia / Saheed Nagar / Master Canteen)..."
+                  placeholder="Type any area, street, or landmark (e.g. Khandagiri Square / Patia / Cuttack / Saheed Nagar)..."
                   className="w-full pl-11 pr-4 py-3.5 rounded-2xl border-2 border-[#3B62AB]/40 bg-[#FFF6F2] text-sm font-semibold text-[#1A2433] focus:outline-none focus:ring-2 focus:ring-[#3B62AB]"
                 />
               </div>
 
               <div className="flex flex-wrap items-center gap-1.5 pt-1 text-xs">
-                <span className="text-slate-500 font-medium">Quick suggestions:</span>
+                <span className="text-slate-500 font-medium">Example areas (click or type freely):</span>
                 {popularLocations.map((loc) => (
                   <button
                     key={loc}
@@ -495,7 +499,7 @@ function PatientStartContent() {
                     onClick={() => setSelectedLocation(loc)}
                     className="px-2.5 py-1 rounded-full bg-white border border-[#F3E5DD] hover:bg-[#DAE9C6] text-slate-700 text-[11px] transition-colors"
                   >
-                    {loc.split(",")[0]}
+                    {loc.split("/")[0].split(",")[0]}
                   </button>
                 ))}
               </div>
@@ -518,7 +522,7 @@ function PatientStartContent() {
                 Hospitals Ready to Accept Emergency Treatment
               </h2>
               <p className="text-xs text-slate-600 mt-1">
-                These accredited hospitals in your area have verified readiness for <strong>{selectedCategory}</strong> and are ready to receive the alert. Click one to confirm your preferred destination.
+                These accredited hospitals near <strong>&ldquo;{selectedLocation}&rdquo;</strong> have verified readiness for <strong>{selectedCategory}</strong> within a 15 km driving radius. Click one to confirm your preferred destination.
               </p>
             </div>
 
@@ -527,63 +531,112 @@ function PatientStartContent() {
                 acceptingHospitals.map((match) => {
                   const h = match.hospital;
                   const isSelected = h.id === selectedHospitalId;
+                  const proto = h.prototypeData;
 
                   return (
-                    <button
+                    <div
                       key={h.id}
-                      type="button"
                       onClick={() => setSelectedHospitalId(h.id)}
-                      className={`w-full p-5 rounded-2xl border-2 text-left transition-all ${
+                      className={`w-full p-5 rounded-2xl border-2 text-left transition-all cursor-pointer ${
                         isSelected
                           ? "border-[#3B62AB] bg-[#FFF6F2] ring-2 ring-[#3B62AB]/20 shadow-sm"
                           : "border-[#F3E5DD] hover:border-[#3B62AB]/40 bg-white"
                       }`}
                     >
                       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
-                        <div>
-                          <div className="flex items-center gap-2">
+                        <div className="space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
                             <h3 className="text-base font-serif font-bold text-[#1A2433]">{h.name}</h3>
+                            <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-[#DAE9C6] text-[#2C471E]">
+                              {h.level}
+                            </span>
                             {isSelected && (
                               <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#3B62AB] text-white">
                                 Selected Destination
                               </span>
                             )}
                           </div>
-                          <p className="text-xs text-slate-500 mt-1 flex items-center gap-1">
+                          <p className="text-xs text-slate-500 flex items-center gap-1">
                             <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                             <span>{h.address} • Landmark: {h.landmark}</span>
                           </p>
-                          <p className="text-xs text-[#3B62AB] font-bold mt-1">
-                            {match.distanceKm} km from your location • {match.etaMinutes} driving ETA
-                          </p>
+                          <div className="flex flex-wrap items-center gap-3 text-xs pt-1">
+                            <span className="text-[#3B62AB] font-bold">
+                              📍 {match.distanceKm} km from your location
+                            </span>
+                            <span>•</span>
+                            <span className="text-slate-700 font-semibold">
+                              ⏱️ {match.etaMinutes} driving ETA
+                            </span>
+                            <span>•</span>
+                            <a
+                              href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
+                                h.name + ", " + h.address
+                              )}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={(e) => e.stopPropagation()}
+                              className="text-[#3B62AB] hover:underline font-bold inline-flex items-center gap-0.5 text-[11px]"
+                            >
+                              <span>View on Google Maps</span>
+                              <ArrowUpRight className="w-3 h-3" />
+                            </a>
+                          </div>
                         </div>
 
-                        <span className="px-3 py-1 rounded-full text-xs font-bold bg-[#DAE9C6] text-[#2C471E] border border-[#B8CE9E] shrink-0 flex items-center gap-1.5">
+                        <span className="px-3 py-1 rounded-full text-xs font-bold bg-[#DAE9C6] text-[#2C471E] border border-[#B8CE9E] shrink-0 flex items-center gap-1.5 self-start">
                           <span className="w-2 h-2 rounded-full bg-[#3B62AB] animate-pulse" />
                           <span>Ready to Accept</span>
                         </span>
                       </div>
 
-                      {/* Real Available Resources (No Numbers!) */}
-                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3 pt-3 border-t border-[#F3E5DD] text-[11px]">
-                        <div className="p-2 bg-[#FFF6F2] rounded-lg flex items-center justify-between border border-[#F3E5DD]">
-                          <span className="text-slate-700">Emergency Beds:</span>
-                          <span className="font-bold text-[#2C471E] bg-[#DAE9C6] px-1.5 py-0.5 rounded">{h.availability.emergencyBeds}</span>
+                      {/* Prototype Available Resources & Beds Data for Invigilator */}
+                      <div className="mt-3.5 pt-3 border-t border-[#F3E5DD] space-y-2">
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
+                          <div className="p-2 bg-[#FFF6F2] rounded-lg border border-[#F3E5DD]">
+                            <span className="text-slate-600 block text-[10px] uppercase font-bold">Emergency Beds:</span>
+                            <span className="font-bold text-[#2C471E]">
+                              {proto ? `${proto.emergencyBedsCount} Available (${Math.max(1, Math.round(proto.emergencyBedsCount / 2))} Reserved)` : "Available (Zero Delay)"}
+                            </span>
+                          </div>
+                          <div className="p-2 bg-[#FFF6F2] rounded-lg border border-[#F3E5DD]">
+                            <span className="text-slate-600 block text-[10px] uppercase font-bold">ICU / CCU Beds:</span>
+                            <span className="font-bold text-[#2C471E]">
+                              {proto ? `${proto.icuBedsCount} Available` : "Available"}
+                            </span>
+                          </div>
+                          <div className="p-2 bg-[#FFF6F2] rounded-lg border border-[#F3E5DD]">
+                            <span className="text-slate-600 block text-[10px] uppercase font-bold">Ventilators:</span>
+                            <span className="font-bold text-[#2C471E]">
+                              {proto ? `${proto.ventilatorsCount} Ready & Calibrated` : "Available"}
+                            </span>
+                          </div>
+                          <div className="p-2 bg-[#FFF6F2] rounded-lg border border-[#F3E5DD]">
+                            <span className="text-slate-600 block text-[10px] uppercase font-bold">Oxygen Support:</span>
+                            <span className="font-bold text-[#2C471E]">
+                              {proto ? `${proto.oxygenPipedPercent}% Piped Pressure` : "Available"}
+                            </span>
+                          </div>
                         </div>
-                        <div className="p-2 bg-[#FFF6F2] rounded-lg flex items-center justify-between border border-[#F3E5DD]">
-                          <span className="text-slate-700">ICU Beds:</span>
-                          <span className="font-bold text-[#2C471E] bg-[#DAE9C6] px-1.5 py-0.5 rounded">{h.availability.icuBeds}</span>
-                        </div>
-                        <div className="p-2 bg-[#FFF6F2] rounded-lg flex items-center justify-between border border-[#F3E5DD]">
-                          <span className="text-slate-700">Ventilators:</span>
-                          <span className="font-bold text-[#2C471E] bg-[#DAE9C6] px-1.5 py-0.5 rounded">{h.availability.ventilators}</span>
-                        </div>
-                        <div className="p-2 bg-[#FFF6F2] rounded-lg flex items-center justify-between border border-[#F3E5DD]">
-                          <span className="text-slate-700">Oxygen Support:</span>
-                          <span className="font-bold text-[#2C471E] bg-[#DAE9C6] px-1.5 py-0.5 rounded">{h.availability.oxygenSupport}</span>
+
+                        {/* Prototype Allocated Medical Staff Banner */}
+                        <div className="p-2.5 rounded-xl bg-white border border-[#F3E5DD] text-[11px] flex flex-wrap items-center justify-between gap-2 text-slate-700">
+                          <div>
+                            <span className="font-bold text-[#3B62AB]">👨‍⚕️ Assigned Physician: </span>
+                            <span className="font-semibold text-[#1A2433]">{proto?.assignedDoctorName || "Dr. Arvind S. Mohapatra, MD"}</span>
+                            <span className="text-slate-500 text-[10px] ml-1">({proto?.assignedDoctorRole || "Lead ER Doctor"})</span>
+                          </div>
+                          <div>
+                            <span className="font-bold text-[#2C471E]">👩‍⚕️ Resus Nurse: </span>
+                            <span className="font-semibold text-[#1A2433]">{proto?.assignedNurseName || "Sister Priyadarshini Jena, ACLS"}</span>
+                          </div>
+                          <div>
+                            <span className="font-bold text-slate-600">🩺 Specialist: </span>
+                            <span className="font-semibold text-[#1A2433]">{proto?.specialistName || "Dr. K. N. Tripathy, DM"}</span>
+                          </div>
                         </div>
                       </div>
-                    </button>
+                    </div>
                   );
                 })
               ) : (

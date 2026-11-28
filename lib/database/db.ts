@@ -106,16 +106,14 @@ class StateRepository {
     };
 
     for (const h of GOLDENHOUR_HOSPITALS) {
-      const meta = defaultCoords[h.id] || {
-        lat: 20.2961,
-        lon: 85.8245,
-        mapsUrl: `https://maps.google.com/maps?q=${encodeURIComponent(h.name)}&t=&z=15&ie=UTF8&iwloc=&output=embed`,
-      };
+      const lat = h.latitude ?? defaultCoords[h.id]?.lat ?? 20.2961;
+      const lon = h.longitude ?? defaultCoords[h.id]?.lon ?? 85.8245;
+      const mapsUrl = h.googleMapsEmbedUrl ?? defaultCoords[h.id]?.mapsUrl ?? `https://maps.google.com/maps?q=${encodeURIComponent(h.name)}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
       this.hospitals.set(h.id, {
         ...h,
-        latitude: meta.lat,
-        longitude: meta.lon,
-        googleMapsEmbedUrl: meta.mapsUrl,
+        latitude: lat,
+        longitude: lon,
+        googleMapsEmbedUrl: mapsUrl,
       });
     }
 
@@ -298,6 +296,10 @@ class StateRepository {
 
   getHospitalById(id: string): DBHospital | undefined {
     return this.hospitals.get(id);
+  }
+
+  saveHospital(hospital: DBHospital): void {
+    this.hospitals.set(hospital.id, hospital);
   }
 
   // --- Requests ---

@@ -38,6 +38,7 @@ export interface PatientRequestStatusView {
     emergencyPhone: string;
     level: string;
     availability: any;
+    prototypeData?: any;
     isReadyToAccept: boolean;
   }[];
   confirmedHospital?: {
@@ -51,6 +52,7 @@ export interface PatientRequestStatusView {
     etaMinutes: string;
     googleMapsEmbedUrl: string;
     availability: any;
+    prototypeData?: any;
   };
   allocatedStaff?: {
     role: string;
@@ -73,6 +75,30 @@ export interface PatientRequestStatusView {
  * Returns customized medical staff team for a confirmed hospital.
  */
 function getMedicalStaffForHospital(hospitalId: string, category: string): AllocatedStaffMember[] {
+  const hosp = db.getHospitalById(hospitalId);
+  if (hosp?.prototypeData) {
+    return [
+      {
+        role: "Lead Emergency Physician",
+        name: hosp.prototypeData.assignedDoctorName,
+        specialization: hosp.prototypeData.assignedDoctorRole,
+        dutyStatus: "At Bay Entrance",
+      },
+      {
+        role: "Triage Resuscitation Nurse",
+        name: hosp.prototypeData.assignedNurseName,
+        specialization: "Advanced Cardiac & Trauma Life Support (ACLS)",
+        dutyStatus: "Assigned & Standby",
+      },
+      {
+        role: "Critical Care Specialist",
+        name: hosp.prototypeData.specialistName,
+        specialization: `Acute ${category} Intervention & Staging`,
+        dutyStatus: "Reviewing Pre-Arrival Notes",
+      },
+    ];
+  }
+
   if (hospitalId === "hosp-aiims-bbsr") {
     return [
       {
@@ -231,17 +257,6 @@ export async function createEmergencyRequest(
 
   const requestStatus = eligibleMatches.length > 0 ? "offers_dispatched" : "no_hospital_available";
 
-  // Pre-seed staff if patient directly selected a hospital preference
-  let initialStaff: AllocatedStaffMember[] | undefined = undefined;
-  let confirmedHospId: string | undefined = undefined;
-  let confirmedAt: string | undefined = undefined;
-
-  if (data.hospitalPreferenceId && eligibleMatches.some(m => m.hospital.id === data.hospitalPreferenceId)) {
-    confirmedHospId = data.hospitalPreferenceId;
-    initialStaff = getMedicalStaffForHospital(confirmedHospId, data.category);
-    confirmedAt = now.toISOString();
-  }
-
   const newRequest: DBEmergencyRequest = {
     id: requestId,
     accessTokenHash: tokenHash,
@@ -252,10 +267,7 @@ export async function createEmergencyRequest(
     patientLocationName: data.patientLocationName,
     patientLatitude: data.patientLatitude,
     patientLongitude: data.patientLongitude,
-    status: confirmedHospId ? "confirmed" : requestStatus,
-    confirmedHospitalId: confirmedHospId,
-    confirmedAt: confirmedAt,
-    allocatedStaff: initialStaff,
+    status: requestStatus,
     expiresAt,
     createdAt: now.toISOString(),
     updatedAt: now.toISOString(),
@@ -361,6 +373,7 @@ export function getPatientRequestStatus(
       emergencyPhone: m.hospital.emergencyPhone,
       level: m.hospital.level,
       availability: m.hospital.availability,
+      prototypeData: m.hospital.prototypeData,
       isReadyToAccept: true,
     }));
 
@@ -383,6 +396,7 @@ export function getPatientRequestStatus(
         etaMinutes: match?.etaMinutes ?? hospital.etaMinutes,
         googleMapsEmbedUrl: hospital.googleMapsEmbedUrl,
         availability: hospital.availability,
+        prototypeData: hospital.prototypeData,
       };
     }
   }

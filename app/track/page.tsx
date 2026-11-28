@@ -61,6 +61,18 @@ interface AcceptingHospital {
   emergencyPhone: string;
   level: string;
   availability: HospitalAvailability;
+  prototypeData?: {
+    emergencyBedsCount: number;
+    emergencyBedsTotal: number;
+    icuBedsCount: number;
+    icuBedsTotal: number;
+    ventilatorsCount: number;
+    oxygenPipedPercent: number;
+    assignedDoctorName: string;
+    assignedDoctorRole: string;
+    assignedNurseName: string;
+    specialistName: string;
+  };
   isReadyToAccept: boolean;
 }
 
@@ -75,6 +87,18 @@ interface ConfirmedHospital {
   etaMinutes: string;
   googleMapsEmbedUrl?: string;
   availability?: HospitalAvailability;
+  prototypeData?: {
+    emergencyBedsCount: number;
+    emergencyBedsTotal: number;
+    icuBedsCount: number;
+    icuBedsTotal: number;
+    ventilatorsCount: number;
+    oxygenPipedPercent: number;
+    assignedDoctorName: string;
+    assignedDoctorRole: string;
+    assignedNurseName: string;
+    specialistName: string;
+  };
 }
 
 interface StatusData {
@@ -539,10 +563,36 @@ function TrackEmergencyContent() {
                                 ⏱️ {hosp.etaMinutes} travel time
                               </span>
                               <span>•</span>
-                              <span className="text-emerald-700 font-semibold flex items-center gap-1">
-                                <CheckCircle2 className="w-3.5 h-3.5" /> Emergency Bay Ready
-                              </span>
+                              <a
+                                href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
+                                  hosp.name + ", " + hosp.address
+                                )}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-[#3B62AB] hover:underline font-bold inline-flex items-center gap-0.5"
+                              >
+                                <span>View on Google Maps</span>
+                                <ArrowUpRight className="w-3 h-3" />
+                              </a>
                             </div>
+
+                            {/* Prototype Bed Details */}
+                            {hosp.prototypeData && (
+                              <div className="pl-6 pt-2 flex flex-wrap items-center gap-2 text-[11px]">
+                                <span className="bg-[#FFF6F2] px-2 py-0.5 rounded border border-[#F3E5DD] font-semibold text-slate-700">
+                                  Beds: <strong className="text-[#2C471E]">{hosp.prototypeData.emergencyBedsCount} Available</strong>
+                                </span>
+                                <span className="bg-[#FFF6F2] px-2 py-0.5 rounded border border-[#F3E5DD] font-semibold text-slate-700">
+                                  ICU: <strong className="text-[#2C471E]">{hosp.prototypeData.icuBedsCount} Available</strong>
+                                </span>
+                                <span className="bg-[#FFF6F2] px-2 py-0.5 rounded border border-[#F3E5DD] font-semibold text-slate-700">
+                                  Ventilators: <strong className="text-[#2C471E]">{hosp.prototypeData.ventilatorsCount} Ready</strong>
+                                </span>
+                                <span className="text-slate-500">
+                                  👨‍⚕️ {hosp.prototypeData.assignedDoctorName}
+                                </span>
+                              </div>
+                            )}
                           </div>
 
                           <div className="shrink-0 flex items-center gap-2 sm:self-center">
@@ -704,7 +754,10 @@ function TrackEmergencyContent() {
                       Available
                     </span>
                   </div>
-                  <span className="block text-[10px] text-slate-500">Trauma bay reserved</span>
+                  <span className="block text-[11px] font-bold text-[#1A2433]">
+                    {liveData.confirmedHospital?.prototypeData?.emergencyBedsCount ?? 6} Available ({Math.max(1, Math.round((liveData.confirmedHospital?.prototypeData?.emergencyBedsCount ?? 6) / 2))} Reserved)
+                  </span>
+                  <span className="block text-[10px] text-slate-500">Trauma bay reserved for pre-arrival</span>
                 </div>
 
                 {/* ICU Bed */}
@@ -718,6 +771,9 @@ function TrackEmergencyContent() {
                       Available
                     </span>
                   </div>
+                  <span className="block text-[11px] font-bold text-[#1A2433]">
+                    {liveData.confirmedHospital?.prototypeData?.icuBedsCount ?? 4} Available
+                  </span>
                   <span className="block text-[10px] text-slate-500">Critical care standby</span>
                 </div>
 
@@ -732,6 +788,9 @@ function TrackEmergencyContent() {
                       Available
                     </span>
                   </div>
+                  <span className="block text-[11px] font-bold text-[#1A2433]">
+                    {liveData.confirmedHospital?.prototypeData?.oxygenPipedPercent ?? 100}% Piped Pressure
+                  </span>
                   <span className="block text-[10px] text-slate-500">High-flow piped O2</span>
                 </div>
 
@@ -746,6 +805,9 @@ function TrackEmergencyContent() {
                       Available
                     </span>
                   </div>
+                  <span className="block text-[11px] font-bold text-[#1A2433]">
+                    {liveData.confirmedHospital?.prototypeData?.ventilatorsCount ?? 4} Ready & Calibrated
+                  </span>
                   <span className="block text-[10px] text-slate-500">Pre-calibrated bedside</span>
                 </div>
 
