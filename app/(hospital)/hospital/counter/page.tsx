@@ -1,0 +1,353 @@
+"use client";
+
+import React, { useState, useEffect } from "react";
+import Link from "next/link";
+import { emergencyManager } from "@/lib/engine/emergency-store";
+import { EmergencyRequest } from "@/lib/engine/types";
+import { EscalationTimer } from "@/components/hospital/EscalationTimer";
+import { TaskProgress } from "@/components/hospital/TaskProgress";
+import { Button } from "@/components/ui/Button";
+import { formatDistance, formatEta } from "@/lib/utils/format-distance";
+import {
+  Maximize2,
+  Minimize2,
+  Volume2,
+  VolumeX,
+  ArrowLeft,
+  Radio,
+  CheckCircle2,
+  Navigation,
+  User,
+  FileText,
+  AlertCircle,
+  Stethoscope,
+  HeartPulse,
+  Building2,
+} from "lucide-react";
+
+export default function HospitalCounterWallBoardPage() {
+  const [emergencies, setEmergencies] = useState<EmergencyRequest[]>(() =>
+    emergencyManager.getActive()
+  );
+  const [currentTime, setCurrentTime] = useState<string>("");
+  const [soundOn, setSoundOn] = useState<boolean>(true);
+  const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
+
+  useEffect(() => {
+    const sync = () => {
+      setEmergencies(emergencyManager.getActive());
+    };
+    sync();
+    const unsub = emergencyManager.subscribe(sync);
+
+    const clockInterval = setInterval(() => {
+      setCurrentTime(
+        new Date().toLocaleTimeString("en-IN", {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: true,
+        })
+      );
+    }, 1000);
+
+    return () => {
+      unsub();
+      clearInterval(clockInterval);
+    };
+  }, []);
+
+  const toggleSound = () => {
+    const next = !soundOn;
+    setSoundOn(next);
+    emergencyManager.soundEnabled = next;
+  };
+
+  const toggleFullscreen = () => {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen().then(() => setIsFullscreen(true)).catch(() => {});
+    } else {
+      document.exitFullscreen().then(() => setIsFullscreen(false)).catch(() => {});
+    }
+  };
+
+  const handleAccept = (reqId: string) => {
+    emergencyManager.acceptCase(reqId, "Dr. Arvind Rao");
+  };
+
+  const handleMarkArrived = (reqId: string) => {
+    emergencyManager.markArrived(reqId, "ED Trauma Lead");
+  };
+
+  return (
+    <div className="min-h-screen bg-softDawn text-slate-900 flex flex-col select-none font-sans">
+      {/* 3-Metre Top Telemetry Bar (Light / Sky Blue Theme) */}
+      <header className="px-8 py-5 bg-skyBlue border-b-2 border-skyBlue-border flex flex-wrap items-center justify-between gap-4 shadow-sm">
+        <div className="flex items-center gap-5">
+          <Link href="/hospital/inbox">
+            <Button
+              variant="outline"
+              size="md"
+              icon={<ArrowLeft className="w-5 h-5 text-slate-900" />}
+              className="bg-white border-2 border-slate-300 font-black text-slate-950 hover:bg-slate-50 px-4 py-2"
+            >
+              Back to Queue
+            </Button>
+          </Link>
+          <div className="flex items-center gap-3">
+            <Radio className="w-7 h-7 text-coral animate-pulse stroke-[2.5]" />
+            <h1 className="text-2xl sm:text-3xl font-black tracking-tight uppercase text-[#01224F]">
+              ED LIVE WALL BOARD &bull; 3-METRE DISPLAY
+            </h1>
+            <span className="px-3 py-1 text-xs font-black rounded-full bg-white text-emerald-900 border border-emerald-300 shadow-xs">
+              LIGHT-TONED DISPLAY
+            </span>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-6">
+          <div className="text-right bg-white/80 px-4 py-2 rounded-xl border border-skyBlue-border">
+            <span className="text-xs uppercase font-black text-slate-600 tracking-wider block">
+              Station Time
+            </span>
+            <span className="font-mono text-3xl font-black text-[#01224F] tracking-wide">
+              {currentTime || "12:00:00 PM"}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <Button
+              variant={soundOn ? "coral" : "outline"}
+              size="md"
+              onClick={toggleSound}
+              icon={soundOn ? <Volume2 className="w-5 h-5 text-white" /> : <VolumeX className="w-5 h-5 text-slate-600" />}
+              className="font-black"
+            >
+              {soundOn ? "Audio On" : "Muted"}
+            </Button>
+
+            <Button
+              variant="outline"
+              size="md"
+              onClick={toggleFullscreen}
+              icon={isFullscreen ? <Minimize2 className="w-5 h-5" /> : <Maximize2 className="w-5 h-5" />}
+              className="font-black bg-white border-2 border-slate-300 text-slate-900"
+            >
+              {isFullscreen ? "Exit Fullscreen" : "Fullscreen"}
+            </Button>
+          </div>
+        </div>
+      </header>
+
+      {/* Main 3-Metre Big Cards (Light-toned, Well Spaced, Larger Text) */}
+      <main className="flex-1 p-8 space-y-8">
+        {emergencies.length === 0 ? (
+          <div className="h-[65vh] flex flex-col items-center justify-center border-4 border-dashed border-skyBlue-border rounded-3xl p-12 text-center space-y-5 bg-white shadow-sm">
+            <CheckCircle2 className="w-24 h-24 text-dawnGreen-dark" />
+            <h2 className="text-4xl font-black tracking-tight text-[#01224F]">
+              ALL RESUSCITATION BAYS CLEAR
+            </h2>
+            <p className="text-xl text-slate-700 max-w-xl font-medium">
+              No pending emergency arrivals. Medical team on standby for next incoming patient alert.
+            </p>
+            <Button
+              variant="coral"
+              size="xl"
+              onClick={() => emergencyManager.simulateIncomingEmergency()}
+              className="font-black text-white text-lg px-8 py-3.5 shadow-md mt-2"
+            >
+              Trigger Test Emergency Alert
+            </Button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-8">
+            {emergencies.map((req) => {
+              const isRed = req.escalationLevel === "red";
+              const isAmber = req.escalationLevel === "amber";
+              const isAccepted = req.status === "ACCEPTED" || req.status === "ARRIVED";
+
+              // Light-toned styling without harsh dark red
+              return (
+                <div
+                  key={req.id}
+                  className={`rounded-3xl p-8 transition-all border-2 ${
+                    isRed
+                      ? "bg-rose-50/60 border-rose-300 shadow-lg"
+                      : isAmber
+                      ? "bg-amber-50/60 border-amber-300 shadow-md"
+                      : "bg-white border-slate-300 shadow-md"
+                  } flex flex-col justify-between space-y-6 text-slate-900`}
+                >
+                  {/* Top Bar: Patient Details, Category & Escalation Timer */}
+                  <div className="flex flex-wrap items-start justify-between border-b-2 border-slate-200 pb-6 gap-4">
+                    <div className="space-y-2">
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <span className="font-mono text-xl font-black text-coral bg-white px-3 py-1 rounded-lg border border-coral/30 shadow-xs">
+                          #{req.requestId}
+                        </span>
+                        <span className="text-xs sm:text-sm uppercase font-black px-3.5 py-1 rounded-md bg-[#01224F] text-white">
+                          {req.category}
+                        </span>
+                        {isAccepted ? (
+                          <span className="text-xs sm:text-sm font-black px-3 py-1 rounded-md bg-dawnGreen text-dawnGreen-dark border border-dawnGreen-border flex items-center gap-1.5 shadow-xs">
+                            ✓ CASE ACCEPTED
+                          </span>
+                        ) : (
+                          <span className="text-xs sm:text-sm font-black px-3 py-1 rounded-md bg-amber-100 text-amber-950 border border-amber-300">
+                            PENDING ACCEPTANCE
+                          </span>
+                        )}
+                      </div>
+
+                      <h2 className="text-3xl sm:text-4xl font-black text-slate-950 tracking-tight mt-2 flex flex-wrap items-center gap-3">
+                        <User className="w-8 h-8 text-coral shrink-0" />
+                        <span>{req.patient.name}</span>
+                        <span className="text-xl font-bold text-slate-600">
+                          ({req.patient.age} Yrs &bull; {req.patient.gender})
+                        </span>
+                      </h2>
+
+                      <span className="text-base text-slate-700 font-bold block">
+                        Attendant: {req.patient.attendantName} &bull; {req.patient.contactPhone}
+                      </span>
+                    </div>
+
+                    <div className="text-right">
+                      <span className="text-xs uppercase font-black text-slate-600 block tracking-wider mb-1.5">
+                        Notice Elapsed
+                      </span>
+                      <EscalationTimer
+                        elapsedSeconds={req.elapsedSeconds}
+                        level={req.escalationLevel}
+                        size="lg"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Distance & ETA Box - Light Toned & Ultra-Clear */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 p-6 rounded-2xl bg-skyBlue-light border border-skyBlue-border">
+                    <div>
+                      <span className="text-xs uppercase font-black text-slate-600 block tracking-wider">
+                        Transit Origin
+                      </span>
+                      <p className="text-xl font-black text-slate-950 truncate mt-1.5 flex items-center gap-2">
+                        <Navigation className="w-6 h-6 text-deepBlue shrink-0" />
+                        {req.userLocation.address}
+                      </p>
+                      <span className="text-base font-bold text-slate-700 block mt-1">
+                        Distance: {formatDistance(req.userLocation.distanceKm)}
+                      </span>
+                    </div>
+
+                    <div className="text-left sm:text-right">
+                      <span className="text-xs uppercase font-black text-slate-600 block tracking-wider">
+                        Estimated Arrival
+                      </span>
+                      <p className="text-4xl sm:text-5xl font-black text-[#01224F] font-mono tracking-tight mt-1">
+                        {formatEta(req.userLocation.etaMinutes)}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Pre-Arrival Reported Reason */}
+                  <div className="p-5 rounded-2xl bg-white border border-slate-300 text-base">
+                    <span className="text-xs uppercase font-black text-slate-600 block mb-1.5 flex items-center gap-2">
+                      <FileText className="w-4 h-4 text-deepBlue" />
+                      Reported Issue by Family (Pre-Arrival):
+                    </span>
+                    <p className="text-slate-950 font-bold leading-relaxed text-lg">
+                      &ldquo;{req.patient.chiefComplaint}&rdquo;
+                    </p>
+                  </div>
+
+                  {/* 3 Allotted Pre-Arrival Duties (Doctor, Nurse, Reception) */}
+                  {isAccepted ? (
+                    <div className="space-y-3.5">
+                      <span className="text-xs uppercase font-black text-[#01224F] tracking-wider block">
+                        Allotted Team &amp; Preparation Status ({req.tasks.length} Duties)
+                      </span>
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
+                        {req.tasks.map((task) => (
+                          <div
+                            key={task.id}
+                            className={`p-4 rounded-xl border-2 ${
+                              task.status === "COMPLETED" || task.status === "CLAIMED"
+                                ? "bg-dawnGreen/30 text-dawnGreen-dark border-dawnGreen-border font-bold"
+                                : "bg-white text-slate-800 border-slate-300"
+                            }`}
+                          >
+                            <span className="font-black text-sm block truncate">
+                              {task.assignedRole}
+                            </span>
+                            <span className="text-xs font-semibold mt-1 block truncate">
+                              {task.status === "CLAIMED"
+                                ? `✓ ${task.claimedBy}`
+                                : task.status === "COMPLETED"
+                                ? "✓ Ready & Complete"
+                                : "• Unclaimed Duty"}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="p-4 rounded-xl bg-amber-100 border border-amber-300 text-amber-950 text-sm flex items-center gap-2.5 font-bold">
+                      <AlertCircle className="w-5 h-5 shrink-0 text-amber-700" />
+                      <span>Case pending hospital acceptance before team duties can be unlocked.</span>
+                    </div>
+                  )}
+
+                  {/* Action Controls */}
+                  <div className="pt-5 flex flex-wrap items-center justify-between gap-4 border-t-2 border-slate-200">
+                    {!isAccepted ? (
+                      <Button
+                        variant="success"
+                        size="xl"
+                        onClick={() => handleAccept(req.requestId)}
+                        className="text-base font-black px-6 py-3"
+                      >
+                        Accept Emergency Case
+                      </Button>
+                    ) : (
+                      <span className="text-dawnGreen-dark font-black text-base flex items-center gap-2 bg-dawnGreen/50 px-3.5 py-1.5 rounded-lg border border-dawnGreen-border">
+                        <CheckCircle2 className="w-5 h-5 text-dawnGreen-dark" />
+                        Case Accepted &bull; Bed Reserved
+                      </span>
+                    )}
+
+                    <div className="flex flex-wrap items-center gap-3">
+                      {isAccepted && req.status !== "ARRIVED" ? (
+                        <Button
+                          variant="coral"
+                          size="lg"
+                          onClick={() => handleMarkArrived(req.requestId)}
+                          className="text-base font-black px-5 py-2.5"
+                        >
+                          Mark Patient Arrived
+                        </Button>
+                      ) : req.status === "ARRIVED" ? (
+                        <span className="text-emerald-800 font-black text-xl flex items-center gap-2 bg-emerald-100 px-4 py-2 rounded-xl border border-emerald-300">
+                          <CheckCircle2 className="w-6 h-6 text-emerald-700" /> Arrived at Bay
+                        </span>
+                      ) : null}
+
+                      <Link href={`/hospital/alert/${req.requestId}`}>
+                        <Button
+                          variant="outline"
+                          size="lg"
+                          className="text-base font-black bg-white border-2 border-slate-300 text-slate-950 px-5 py-2.5 hover:bg-slate-50"
+                        >
+                          {isAccepted ? "Tasks & Details" : "View Details"}
+                        </Button>
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}

@@ -1,0 +1,37 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: #FFF6F2;
+  --foreground: #0F172A;
+}
+
+body {
+  color: #0F172A;
+  background-color: #FFF6F2;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Ensure all text has solid high contrast */
+p, span, h1, h2, h3, h4, h5, h6, label, div {
+  text-rendering: optimizeLegibility;
+}
+
+/* Custom crisp scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: #FFF6F2;
+}
+::-webkit-scrollbar-thumb {
+  background: #3B62AB;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #0B2545;
+}
