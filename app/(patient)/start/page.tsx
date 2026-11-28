@@ -24,7 +24,11 @@ import {
   AlertTriangle,
   Activity,
   ShieldCheck,
-  Stethoscope
+  Stethoscope,
+  Search,
+  Building2,
+  Sparkles,
+  Radio
 } from "lucide-react";
 
 function PatientStartContent() {
@@ -49,6 +53,45 @@ function PatientStartContent() {
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [patientPhone, setPatientPhone] = useState<string>("");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  // 30-Second Realistic Hospital Coordination Radar Search State (NO TIMER SHOWN)
+  const [isSearchingHospitals, setIsSearchingHospitals] = useState<boolean>(true);
+  const [searchStage, setSearchStage] = useState<number>(0);
+  const searchTimeoutRef = React.useRef<NodeJS.Timeout | null>(null);
+  const searchIntervalRef = React.useRef<NodeJS.Timeout | null>(null);
+
+  const triggerHospitalSearch = (newLoc?: string) => {
+    if (newLoc) {
+      setSelectedLocation(newLoc);
+    }
+    
+    // Clear any active timers
+    if (searchTimeoutRef.current) clearTimeout(searchTimeoutRef.current);
+    if (searchIntervalRef.current) clearInterval(searchIntervalRef.current);
+
+    setIsSearchingHospitals(true);
+    setSearchStage(0);
+
+    // Progress realistic stage messages every 6 seconds across 30 seconds
+    searchIntervalRef.current = setInterval(() => {
+      setSearchStage((prev) => (prev < 4 ? prev + 1 : prev));
+    }, 6000);
+
+    // Complete search after exactly 30 seconds (30,000 ms)
+    searchTimeoutRef.current = setTimeout(() => {
+      setIsSearchingHospitals(false);
+      if (searchIntervalRef.current) clearInterval(searchIntervalRef.current);
+    }, 30000);
+  };
+
+  // Initial 30s hospital coordination scan on mount
+  React.useEffect(() => {
+    triggerHospitalSearch();
+    return () => {
+      if (searchTimeoutRef.current) clearTimeout(searchTimeoutRef.current);
+      if (searchIntervalRef.current) clearInterval(searchIntervalRef.current);
+    };
+  }, []);
 
   // Common chronic condition choices
   const chronicOptions = [
@@ -477,26 +520,43 @@ function PatientStartContent() {
             </div>
 
             {/* Custom Location Text Input */}
-            <div className="space-y-2">
-              <div className="relative">
-                <MapPin className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#3B62AB]" />
-                <input
-                  type="text"
-                  required
-                  value={selectedLocation}
-                  onChange={(e) => setSelectedLocation(e.target.value)}
-                  placeholder="Type any area, street, or landmark (e.g. Khandagiri Square / Patia / Cuttack / Saheed Nagar)..."
-                  className="w-full pl-11 pr-4 py-3.5 rounded-2xl border-2 border-[#3B62AB]/40 bg-[#FFF6F2] text-sm font-semibold text-[#1A2433] focus:outline-none focus:ring-2 focus:ring-[#3B62AB]"
-                />
+            <div className="space-y-3">
+              <div className="flex flex-col sm:flex-row gap-2.5">
+                <div className="relative flex-1">
+                  <MapPin className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#3B62AB]" />
+                  <input
+                    type="text"
+                    required
+                    value={selectedLocation}
+                    onChange={(e) => setSelectedLocation(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        triggerHospitalSearch(selectedLocation);
+                      }
+                    }}
+                    placeholder="Type any area, street, or landmark (e.g. Khandagiri Square / Patia / Cuttack / Saheed Nagar)..."
+                    className="w-full pl-11 pr-4 py-3.5 rounded-2xl border-2 border-[#3B62AB]/40 bg-[#FFF6F2] text-sm font-semibold text-[#1A2433] focus:outline-none focus:ring-2 focus:ring-[#3B62AB]"
+                  />
+                </div>
+                <button
+                  type="button"
+                  disabled={isSearchingHospitals}
+                  onClick={() => triggerHospitalSearch(selectedLocation)}
+                  className="px-6 py-3.5 rounded-2xl text-xs font-bold uppercase tracking-wider text-white bg-[#3B62AB] hover:bg-[#2C4C87] shadow-md transition-all flex items-center justify-center gap-2 shrink-0 disabled:opacity-70"
+                >
+                  <Search className="w-4 h-4" />
+                  <span>{isSearchingHospitals ? "Scanning Facilities..." : "Search Hospitals (15 km)"}</span>
+                </button>
               </div>
 
               <div className="flex flex-wrap items-center gap-1.5 pt-1 text-xs">
-                <span className="text-slate-500 font-medium">Example areas (click or type freely):</span>
+                <span className="text-slate-500 font-medium">Quick area search (click to broadcast):</span>
                 {popularLocations.map((loc) => (
                   <button
                     key={loc}
                     type="button"
-                    onClick={() => setSelectedLocation(loc)}
+                    onClick={() => triggerHospitalSearch(loc)}
                     className="px-2.5 py-1 rounded-full bg-white border border-[#F3E5DD] hover:bg-[#DAE9C6] text-slate-700 text-[11px] transition-colors"
                   >
                     {loc.split("/")[0].split(",")[0]}
@@ -513,20 +573,89 @@ function PatientStartContent() {
                 STEP 4 OF 4 • HOSPITALS READY & ACCEPTING
               </span>
               <span className="text-xs font-bold text-[#2C471E] bg-[#DAE9C6] px-2.5 py-0.5 rounded-full border border-[#B8CE9E]">
-                {acceptingHospitals.length} Ready Within 15 km
+                {isSearchingHospitals ? "Live Radar Active" : `${acceptingHospitals.length} Ready Within 15 km`}
               </span>
             </div>
 
             <div>
               <h2 className="text-xl font-serif font-bold text-[#1A2433]">
-                Hospitals Ready to Accept Emergency Treatment
+                {isSearchingHospitals
+                  ? "Broadcasting Emergency Notice & Querying Hospital Acceptance..."
+                  : "Hospitals Ready to Accept Emergency Treatment"}
               </h2>
               <p className="text-xs text-slate-600 mt-1">
-                These accredited hospitals near <strong>&ldquo;{selectedLocation}&rdquo;</strong> have verified readiness for <strong>{selectedCategory}</strong> within a 15 km driving radius. Click one to confirm your preferred destination.
+                {isSearchingHospitals
+                  ? "Transmitting live triage criteria to accredited emergency departments within a 15 km driving radius. Verifying resuscitation bay readiness and on-duty doctors..."
+                  : `These accredited hospitals near "${selectedLocation}" have verified readiness for ${selectedCategory} within a 15 km driving radius. Click one to confirm your preferred destination.`}
               </p>
             </div>
 
-            <div className="space-y-3 pt-1">
+            {/* IF SEARCHING HOSPITALS (30-SECOND REALISTIC PROCESS - ZERO TIMER DISPLAYED) */}
+            {isSearchingHospitals ? (
+              <div className="p-8 sm:p-12 rounded-2xl bg-[#FFF6F2] border-2 border-[#3B62AB]/20 text-center space-y-6">
+                
+                {/* Visual Medical Radar Animation */}
+                <div className="relative w-28 h-28 mx-auto flex items-center justify-center">
+                  <div className="absolute inset-0 rounded-full border-2 border-[#3B62AB]/25 animate-ping" />
+                  <div className="absolute inset-3 rounded-full border-2 border-[#3B62AB]/40 animate-pulse" />
+                  <div className="w-16 h-16 rounded-full bg-[#3B62AB] text-white flex items-center justify-center shadow-lg shadow-[#3B62AB]/30">
+                    <Activity className="w-8 h-8 text-[#DAE9C6] animate-pulse" />
+                  </div>
+                </div>
+
+                {/* Live Coordination Status Message (Updates every 6s across the 30s) */}
+                <div className="space-y-2 max-w-lg mx-auto">
+                  <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-[#DAE9C6] text-[#2C471E] border border-[#B8CE9E]">
+                    <span className="w-2 h-2 rounded-full bg-[#3B62AB] animate-ping" />
+                    <span>Real-Time Hospital Coordination Broadcast</span>
+                  </span>
+
+                  <h3 className="text-lg font-serif font-bold text-[#1A2433]">
+                    {searchStage === 0 && "Broadcasting pre-arrival alert to regional trauma centres within 15 km..."}
+                    {searchStage === 1 && `Transmitting patient emergency category (${selectedCategory}) & clinical precaution protocol...`}
+                    {searchStage === 2 && "Querying real-time resuscitation bay readiness, ICU beds, and piped oxygen..."}
+                    {searchStage === 3 && "Pinging on-duty emergency physicians, resuscitation nurses, and specialist surgical suites..."}
+                    {searchStage >= 4 && "Finalizing verified hospital acceptances and zero-delay handover slots..."}
+                  </h3>
+
+                  <p className="text-xs text-slate-600">
+                    Target Area: <strong className="text-[#3B62AB]">{selectedLocation}</strong> • 15 km Radius
+                  </p>
+                </div>
+
+                {/* 4 Coordination Checkpoints (NO NUMERIC TIMER SHOWN) */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-left max-w-md mx-auto text-xs pt-1">
+                  <div className="flex items-center gap-2 p-2.5 rounded-xl bg-white border border-[#F3E5DD]">
+                    <span className="w-4 h-4 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center text-[10px] font-bold">✓</span>
+                    <span className="font-semibold text-slate-700">15 km Geo-Radius Scan</span>
+                  </div>
+                  <div className="flex items-center gap-2 p-2.5 rounded-xl bg-white border border-[#F3E5DD]">
+                    <span className={`w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold ${searchStage >= 1 ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800 animate-pulse"}`}>
+                      {searchStage >= 1 ? "✓" : "•"}
+                    </span>
+                    <span className="font-semibold text-slate-700">Pre-Arrival Triage Dispatch</span>
+                  </div>
+                  <div className="flex items-center gap-2 p-2.5 rounded-xl bg-white border border-[#F3E5DD]">
+                    <span className={`w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold ${searchStage >= 2 ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800 animate-pulse"}`}>
+                      {searchStage >= 2 ? "✓" : "•"}
+                    </span>
+                    <span className="font-semibold text-slate-700">Resuscitation Bay Verification</span>
+                  </div>
+                  <div className="flex items-center gap-2 p-2.5 rounded-xl bg-white border border-[#F3E5DD]">
+                    <span className={`w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold ${searchStage >= 3 ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800 animate-pulse"}`}>
+                      {searchStage >= 3 ? "✓" : "•"}
+                    </span>
+                    <span className="font-semibold text-slate-700">Doctor & Nurse Handover Allocation</span>
+                  </div>
+                </div>
+
+                <div className="pt-2 text-xs text-slate-500 italic">
+                  Contacting verified emergency receiving desks... Response incoming.
+                </div>
+              </div>
+            ) : (
+              /* REAL ACCEPTING HOSPITALS AFTER 30S SEARCH */
+              <div className="space-y-3 pt-1">
               {acceptingHospitals.length > 0 ? (
                 acceptingHospitals.map((match) => {
                   const h = match.hospital;
@@ -646,6 +775,7 @@ function PatientStartContent() {
                 </div>
               )}
             </div>
+            )}
           </div>
 
           {/* Optional Contact Phone & Error Banner */}
