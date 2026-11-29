@@ -13,32 +13,62 @@ const config: Config = {
         // Stripe 1: Dark Navy #01224F
         // Stripe 2: Sky Blue #99DAF8
         // Stripe 3: Soft White / Mist #F0F5F8
+        // Exact palette from GoldenHour patient app reference (goldenhour-patient.loca.lt):
+        // Deep Dark Teal #004856 / #003846 / #002B36
+        // Soft Ice Sky Blue #E5F5FA / #D8EEF8
+        // Warm Golden Amber #F7A81B
+        // Clean White Surface #FFFFFF
+        brand: {
+          teal: {
+            DEFAULT: "#004856",
+            dark: "#00323C",
+            deep: "#002B36",
+            surface: "#003846",
+            card: "#004856",
+            light: "#E5F5FA",
+            subtle: "#F0F9FC",
+            border: "#C2E5F0",
+          },
+          amber: {
+            DEFAULT: "#F7A81B",
+            hover: "#E59508",
+            light: "#FFF6E5",
+            border: "#FCD88A",
+            text: "#002B36",
+          },
+          ice: {
+            DEFAULT: "#D8EEF8",
+            light: "#E5F5FA",
+            soft: "#F4FAFD",
+            border: "#C2E5F0",
+          },
+        },
         skyBlue: {
-          DEFAULT: "#99DAF8",
-          hover: "#84CEF5",
-          light: "#EAF6FD",
-          subtle: "#F2F9FD",
-          border: "#78C8F0",
-          deep: "#01224F",
+          DEFAULT: "#D8EEF8",
+          hover: "#C2E5F0",
+          light: "#E5F5FA",
+          subtle: "#F4FAFD",
+          border: "#C2E5F0",
+          deep: "#004856",
         },
         navy: {
-          50: "#F0F5FA",
-          100: "#E2EBF5",
-          200: "#C5D8EB",
-          300: "#9DBEDD",
-          400: "#6B9CCB",
-          500: "#3B62AB",
-          600: "#1A4F8B",
-          700: "#0B2545",
-          800: "#01224F", // Stripe 1 Dark Navy
-          900: "#011838",
-          950: "#000E24",
+          50: "#F0F9FC",
+          100: "#E5F5FA",
+          200: "#C2E5F0",
+          300: "#99D3E6",
+          400: "#5DB3CF",
+          500: "#2B8EA8",
+          600: "#006B7F",
+          700: "#004856",
+          800: "#003846",
+          900: "#002B36",
+          950: "#001D24",
         },
         coral: {
-          DEFAULT: "#FF6B4A", // Vibrant Action Orange
-          hover: "#FA5530",
-          light: "#FFF0EC",
-          border: "#FFBDB0",
+          DEFAULT: "#F7A81B", // Mapped to the signature golden amber CTA in screenshots
+          hover: "#E59508",
+          light: "#FFF6E5",
+          border: "#FCD88A",
         },
         dawnGreen: {
           DEFAULT: "#DAE9C6",
@@ -47,9 +77,9 @@ const config: Config = {
           border: "#B8D49E",
         },
         softDawn: {
-          DEFAULT: "#F0F5F8", // Stripe 3 Soft Light Mist
+          DEFAULT: "#F4FAFD", // Soft Ice Light Background
           surface: "#FFFFFF",
-          border: "#CBD5E1",
+          border: "#C2E5F0",
         },
       },
       fontFamily: {

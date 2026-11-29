@@ -2,7 +2,7 @@ import React from "react";
 import { clsx } from "clsx";
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: "primary" | "coral" | "deepBlue" | "success" | "danger" | "outline" | "ghost" | "dark";
+  variant?: "primary" | "coral" | "amber" | "deepBlue" | "success" | "danger" | "outline" | "ghost" | "dark";
   size?: "sm" | "md" | "lg" | "xl";
   loading?: boolean;
   icon?: React.ReactNode;
@@ -19,25 +19,27 @@ export const Button: React.FC<ButtonProps> = ({
   ...props
 }) => {
   const baseClasses =
-    "inline-flex items-center justify-center font-bold rounded-lg transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-40 disabled:cursor-not-allowed select-none active:scale-[0.98]";
+    "inline-flex items-center justify-center font-black rounded-full transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-40 disabled:cursor-not-allowed select-none active:scale-[0.98]";
 
   const variantClasses = {
     primary:
-      "bg-navy-700 text-white hover:bg-navy-800 focus:ring-navy-600 shadow-sm",
+      "bg-[#004856] text-white hover:bg-[#003846] focus:ring-[#004856] shadow-sm",
+    amber:
+      "bg-[#F7A81B] text-[#002B36] hover:bg-[#E59508] focus:ring-[#F7A81B] shadow-sm font-black",
     deepBlue:
-      "bg-deepBlue text-white hover:bg-deepBlue-dark focus:ring-deepBlue shadow-sm font-black",
+      "bg-[#003846] text-white hover:bg-[#002B36] focus:ring-[#003846] shadow-sm font-black",
     coral:
-      "bg-coral text-white hover:bg-coral-hover focus:ring-coral shadow-sm font-extrabold",
+      "bg-[#F7A81B] text-[#002B36] hover:bg-[#E59508] focus:ring-[#F7A81B] shadow-sm font-black",
     success:
       "bg-emerald-600 text-white hover:bg-emerald-700 focus:ring-emerald-500 shadow-sm",
     danger:
       "bg-rose-100 text-rose-950 hover:bg-rose-200 border-2 border-rose-300 focus:ring-rose-400 shadow-sm font-black",
     outline:
-      "border-2 border-slate-300 bg-white text-slate-800 hover:bg-slate-50 hover:border-slate-400 focus:ring-slate-400",
+      "border-2 border-[#C2E5F0] bg-white text-[#004856] hover:bg-[#E5F5FA] hover:border-[#004856] focus:ring-[#C2E5F0]",
     ghost:
       "bg-transparent hover:bg-slate-100 text-slate-700",
     dark:
-      "bg-slate-900 text-white hover:bg-slate-800",
+      "bg-[#002B36] text-white hover:bg-[#001D24]",
   };
 
   const sizeClasses = {

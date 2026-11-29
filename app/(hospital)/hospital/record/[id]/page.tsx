@@ -66,7 +66,7 @@ export default function HospitalCaseRecordPage() {
   const auditLogs = emergencyManager.getAuditLog(request.requestId);
 
   return (
-    <div className="min-h-screen flex flex-col bg-softDawn text-slate-900 font-sans">
+    <div className="min-h-screen flex flex-col bg-[#F4FAFD] text-slate-900 font-sans">
       <HospitalHeader stats={stats} />
 
       <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
@@ -76,26 +76,26 @@ export default function HospitalCaseRecordPage() {
               variant="outline"
               size="sm"
               icon={<ArrowLeft className="w-4 h-4" />}
-              className="bg-white border-slate-300 font-bold text-slate-800 hover:bg-slate-50"
+              className="bg-white border-2 border-[#C2E5F0] font-bold text-[#004856] hover:bg-[#E5F5FA] rounded-full px-4"
             >
               Back to Live Queue
             </Button>
           </Link>
 
-          <span className="text-xs text-deepBlue font-mono font-bold bg-white px-3 py-1 rounded-lg border border-slate-300">
+          <span className="text-xs text-[#004856] font-mono font-bold bg-[#E5F5FA] px-3.5 py-1.5 rounded-full border border-[#C2E5F0]">
             Archived Case Record #{request.requestId}
           </span>
         </div>
 
         {/* Case Header Card */}
-        <div className="p-8 rounded-xl bg-white border border-slate-300 shadow-sm space-y-6">
+        <div className="p-8 rounded-3xl bg-white border-2 border-[#D8EBF2] shadow-sm space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-4">
               <div
-                className={`p-3.5 rounded-xl ${
+                className={`p-4 rounded-2xl ${
                   isRejected
-                    ? "bg-rose-100 text-rose-950 border border-rose-300"
-                    : "bg-dawnGreen text-dawnGreen-dark border border-dawnGreen-border"
+                    ? "bg-rose-50 text-rose-800 border-2 border-rose-200"
+                    : "bg-[#E5F5FA] text-[#004856] border-2 border-[#C2E5F0]"
                 }`}
               >
                 {isRejected ? (
@@ -106,21 +106,21 @@ export default function HospitalCaseRecordPage() {
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="font-mono text-sm font-black text-deepBlue bg-deepBlue-light px-2.5 py-0.5 rounded border border-deepBlue/30">
+                  <span className="font-mono text-sm font-black text-[#004856] bg-[#E5F5FA] px-3 py-0.5 rounded-full border border-[#C2E5F0]">
                     #{request.requestId}
                   </span>
                   {isRejected ? (
-                    <span className="text-xs font-black px-2.5 py-0.5 rounded bg-rose-100 text-rose-950 border border-rose-300">
+                    <span className="text-xs font-black px-3 py-0.5 rounded-full bg-rose-50 text-rose-950 border border-rose-200">
                       CASE REJECTED
                     </span>
                   ) : (
-                    <Badge variant="green" size="sm">
+                    <span className="text-xs font-black px-3 py-0.5 rounded-full bg-[#E5F5FA] text-[#004856] border border-[#C2E5F0]">
                       {request.status}
-                    </Badge>
+                    </span>
                   )}
                 </div>
-                <h1 className="text-2xl sm:text-3xl font-black text-slate-900 mt-1 flex items-center gap-2">
-                  <User className="w-6 h-6 text-coral" />
+                <h1 className="text-2xl sm:text-3xl font-black text-[#003846] mt-1.5 flex items-center gap-2">
+                  <User className="w-6 h-6 text-[#004856]" />
                   <span>{request.patient.name}</span>
                   <span className="text-base text-slate-600 font-bold">
                     ({request.patient.age} Yrs &bull; {request.category})
@@ -133,21 +133,21 @@ export default function HospitalCaseRecordPage() {
               <span className="text-xs text-slate-500 uppercase font-bold block">
                 Total Incident Duration
               </span>
-              <span className="font-mono text-2xl font-black text-slate-900">
+              <span className="font-mono text-3xl font-black text-[#002B36]">
                 {formatElapsedTime(request.elapsedSeconds)}
               </span>
             </div>
           </div>
 
           {/* Details Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-6 border-t border-slate-200 text-sm">
-            <div className="p-3.5 rounded-lg bg-softDawn border border-slate-300">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 pt-6 border-t border-[#D8EBF2] text-sm">
+            <div className="p-4 rounded-2xl bg-[#F4FAFD] border border-[#D8EBF2]">
               <span className="text-[11px] text-slate-600 block font-black uppercase">
                 Request Received
               </span>
               <span className="font-black text-slate-900">{formatDateTime(request.createdAt)}</span>
             </div>
-            <div className="p-3.5 rounded-lg bg-softDawn border border-slate-300">
+            <div className="p-4 rounded-2xl bg-[#F4FAFD] border border-[#D8EBF2]">
               <span className="text-[11px] text-slate-600 block font-black uppercase">
                 Patient Arrived
               </span>
@@ -155,7 +155,7 @@ export default function HospitalCaseRecordPage() {
                 {request.arrivedAt ? formatDateTime(request.arrivedAt) : "N/A"}
               </span>
             </div>
-            <div className="p-3.5 rounded-lg bg-softDawn border border-slate-300">
+            <div className="p-4 rounded-2xl bg-[#F4FAFD] border border-[#D8EBF2]">
               <span className="text-[11px] text-slate-600 block font-black uppercase">
                 Case Closed / Finalized
               </span>
@@ -170,9 +170,9 @@ export default function HospitalCaseRecordPage() {
           </div>
 
           {/* Pre-arrival Chief Complaint */}
-          <div className="p-4 rounded-lg bg-softDawn border border-slate-300 text-sm">
-            <span className="text-xs font-black uppercase text-deepBlue block mb-1 flex items-center gap-1.5">
-              <FileText className="w-4 h-4 text-deepBlue" />
+          <div className="p-4 rounded-2xl bg-[#F4FAFD] border border-[#D8EBF2] text-sm">
+            <span className="text-xs font-black uppercase text-[#004856] block mb-1 flex items-center gap-1.5">
+              <FileText className="w-4 h-4 text-[#004856]" />
               Pre-Arrival Reported Emergency:
             </span>
             <p className="text-slate-900 font-bold">
@@ -182,13 +182,13 @@ export default function HospitalCaseRecordPage() {
 
           {/* Patient Condition Log */}
           {request.currentCondition && (
-            <div className="p-4 rounded-xl bg-softDawn border border-slate-300 text-sm space-y-1">
-              <span className="text-xs font-black uppercase text-deepBlue block mb-1 flex items-center gap-1.5">
-                <Activity className="w-4 h-4 text-coral" />
+            <div className="p-4 rounded-2xl bg-[#F4FAFD] border border-[#D8EBF2] text-sm space-y-1">
+              <span className="text-xs font-black uppercase text-[#004856] block mb-1 flex items-center gap-1.5">
+                <Activity className="w-4 h-4 text-[#004856]" />
                 Final Clinical Condition Recorded:
               </span>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-black px-3 py-0.5 rounded-full bg-[#01224F] text-white">
+                <span className="text-xs font-black px-3 py-0.5 rounded-full bg-[#004856] text-white">
                   {request.currentCondition.status}
                 </span>
                 <span className="text-xs text-slate-600 font-bold">
@@ -203,14 +203,14 @@ export default function HospitalCaseRecordPage() {
 
           {/* Case Rejection Official Record (Light-toned & Reason clearly listed) */}
           {isRejected && (
-            <div className="p-6 rounded-2xl bg-rose-50 border-2 border-rose-300 space-y-3">
+            <div className="p-6 rounded-3xl bg-rose-50 border-2 border-rose-200 space-y-3">
               <div className="flex items-center gap-2.5">
                 <AlertTriangle className="w-5 h-5 text-rose-700 stroke-[2.5]" />
                 <h3 className="text-base sm:text-lg font-black text-rose-950 uppercase tracking-wide">
                   Official Hospital Rejection &amp; Diversion Record
                 </h3>
               </div>
-              <div className="p-4 rounded-xl bg-white border border-rose-200">
+              <div className="p-4 rounded-2xl bg-white border border-rose-200">
                 <span className="text-xs font-black uppercase text-rose-900 block mb-1 tracking-wider">
                   Documented Reason for Rejection:
                 </span>
@@ -227,7 +227,7 @@ export default function HospitalCaseRecordPage() {
 
           {/* Intake / Handover Notes for admitted cases */}
           {!isRejected && request.notes && (
-            <div className="p-4 rounded-xl bg-softDawn border border-slate-300 text-sm">
+            <div className="p-4 rounded-2xl bg-[#F4FAFD] border border-[#D8EBF2] text-sm">
               <span className="text-xs font-black uppercase text-slate-700 block mb-1">
                 Intake &amp; Clinical Handover Notes
               </span>
@@ -237,10 +237,10 @@ export default function HospitalCaseRecordPage() {
         </div>
 
         {/* Pre-Arrival Preparation Checklist Audit with DISTINCT Staff Names */}
-        <div className="p-7 rounded-2xl bg-white border-2 border-slate-300 shadow-sm space-y-5">
+        <div className="p-7 rounded-3xl bg-white border-2 border-[#D8EBF2] shadow-sm space-y-5">
           <div className="flex items-center gap-3">
-            <ShieldCheck className="w-6 h-6 text-deepBlue" />
-            <h2 className="text-xl sm:text-2xl font-black text-slate-950">
+            <ShieldCheck className="w-6 h-6 text-[#004856]" />
+            <h2 className="text-xl sm:text-2xl font-black text-[#003846]">
               Emergency Preparation Checklist Audit
             </h2>
           </div>
@@ -249,10 +249,10 @@ export default function HospitalCaseRecordPage() {
             {request.tasks.map((task) => (
               <div
                 key={task.id}
-                className="p-5 rounded-xl border-2 border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-base hover:bg-slate-50"
+                className="p-5 rounded-2xl border-2 border-[#D8EBF2] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-base hover:bg-[#F4FAFD]"
               >
                 <div>
-                  <span className="text-xs font-black text-[#01224F] block uppercase tracking-wider">
+                  <span className="text-xs font-black text-[#004856] block uppercase tracking-wider">
                     {task.assignedRole}
                   </span>
                   <span className="font-black text-slate-950 text-base sm:text-lg">
@@ -261,12 +261,12 @@ export default function HospitalCaseRecordPage() {
                   <p className="text-sm text-slate-700 font-medium mt-1">{task.description}</p>
                 </div>
                 <div className="text-left sm:text-right text-xs sm:text-sm space-y-1 shrink-0">
-                  <span className="inline-block px-3 py-1 rounded-full font-black text-xs bg-dawnGreen text-dawnGreen-dark border border-dawnGreen-border">
+                  <span className="inline-block px-3.5 py-1 rounded-full font-black text-xs bg-[#E5F5FA] text-[#004856] border border-[#C2E5F0]">
                     ✓ COMPLETED
                   </span>
                   {task.claimedBy && (
                     <span className="block text-slate-950 font-black text-sm">
-                      Duty Handled by: <span className="text-deepBlue underline">{task.claimedBy}</span>
+                      Duty Handled by: <span className="text-[#004856] underline">{task.claimedBy}</span>
                     </span>
                   )}
                   {task.claimedRole && (
@@ -281,19 +281,19 @@ export default function HospitalCaseRecordPage() {
         </div>
 
         {/* Audit Trail */}
-        <div className="p-6 rounded-xl bg-white border border-slate-200 shadow-sm space-y-4">
+        <div className="p-7 rounded-3xl bg-white border-2 border-[#D8EBF2] shadow-sm space-y-4">
           <div className="flex items-center gap-2.5">
-            <History className="w-5 h-5 text-navy-700" />
-            <h2 className="text-lg font-black text-slate-900">
+            <History className="w-5 h-5 text-[#004856]" />
+            <h2 className="text-lg font-black text-[#003846]">
               Immutable System Audit Log
             </h2>
           </div>
 
-          <div className="divide-y divide-slate-100 text-xs">
+          <div className="divide-y divide-[#D8EBF2] text-xs">
             {auditLogs.map((log) => (
               <div key={log.id} className="py-3 flex items-center justify-between">
                 <div>
-                  <span className="font-mono font-bold text-slate-900 mr-2.5">
+                  <span className="font-mono font-bold text-[#004856] bg-[#E5F5FA] px-2 py-0.5 rounded-full border border-[#C2E5F0] mr-2.5">
                     {log.action}
                   </span>
                   <span className="text-slate-700">

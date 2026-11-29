@@ -77,9 +77,9 @@ export const EmergencyCard: React.FC<EmergencyCardProps> = ({
   const getRoleIcon = (role: string) => {
     switch (role) {
       case "Emergency Doctor":
-        return <Stethoscope className="w-4 h-4 text-deepBlue" />;
+        return <Stethoscope className="w-4 h-4 text-[#004856]" />;
       case "Nursing Staff":
-        return <HeartPulse className="w-4 h-4 text-coral" />;
+        return <HeartPulse className="w-4 h-4 text-[#F7A81B]" />;
       default:
         return <Building2 className="w-4 h-4 text-emerald-700" />;
     }
@@ -90,7 +90,7 @@ export const EmergencyCard: React.FC<EmergencyCardProps> = ({
       urgent={isUrgent}
       amber={isAmber}
       elevation="md"
-      className="overflow-hidden border-2 border-slate-300 bg-white shadow-sm hover:shadow-md transition-all duration-200 rounded-2xl"
+      className="overflow-hidden border-2 border-[#D8EBF2] bg-white shadow-sm hover:shadow-md hover:border-[#004856]/40 transition-all duration-200 rounded-3xl"
     >
       {/* Top Banner for Escalation - Softened Light-Toned Accents */}
       {isUrgent && (
@@ -108,33 +108,33 @@ export const EmergencyCard: React.FC<EmergencyCardProps> = ({
 
       <div className="p-6 sm:p-7 space-y-5 font-sans text-slate-900">
         {/* Header: Request ID, Category & Acceptance State */}
-        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-4">
+        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#E8F3F7] pb-4">
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2.5">
-              <span className="font-mono text-xs sm:text-sm font-black text-[#01224F] bg-skyBlue-light px-2.5 py-1 rounded-md border border-skyBlue-border">
+              <span className="font-mono text-xs sm:text-sm font-black text-[#004856] bg-[#E5F5FA] px-3 py-1 rounded-full border border-[#C2E5F0]">
                 #{request.requestId}
               </span>
-              <Badge variant="deepBlue" size="sm" className="px-3 py-1 text-xs">
+              <span className="bg-[#004856] text-white font-black px-3.5 py-1 rounded-full text-xs shadow-xs">
                 {request.category}
-              </Badge>
+              </span>
 
               {/* Show Case Accepted ONLY after it is actually accepted */}
               {isAccepted ? (
-                <span className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-black text-dawnGreen-dark bg-dawnGreen px-3 py-1 rounded-full border border-dawnGreen-border shadow-xs">
-                  <CheckCircle className="w-4 h-4 text-dawnGreen-dark stroke-[2.5]" />
+                <span className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-black text-emerald-950 bg-emerald-100 px-3 py-1 rounded-full border border-emerald-300 shadow-xs">
+                  <CheckCircle className="w-4 h-4 text-emerald-700 stroke-[2.5]" />
                   Case Accepted
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-black text-amber-900 bg-amber-100 px-3 py-1 rounded-full border border-amber-300">
-                  <AlertCircle className="w-4 h-4 text-amber-700" />
+                <span className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-black text-amber-950 bg-[#FFF6E5] px-3 py-1 rounded-full border border-[#FCD88A]">
+                  <AlertCircle className="w-4 h-4 text-[#F7A81B]" />
                   Pending Acceptance
                 </span>
               )}
             </div>
 
-            {/* Patient Name & Details - Larger & Clear */}
-            <h3 className="text-2xl sm:text-3xl font-black text-slate-950 mt-1 flex flex-wrap items-center gap-2.5">
-              <User className="w-6 h-6 text-coral shrink-0" />
+            {/* Patient Name & Details - Matching patient theme */}
+            <h3 className="text-2xl sm:text-3xl font-black text-[#003846] mt-1 flex flex-wrap items-center gap-2.5">
+              <User className="w-6 h-6 text-[#F7A81B] shrink-0" />
               <span>{request.patient.name}</span>
               <span className="text-base sm:text-lg font-bold text-slate-600">
                 ({request.patient.age} Yrs &bull; {request.patient.gender} {request.patient.bloodGroup ? `&bull; Blood: ${request.patient.bloodGroup}` : ""})
@@ -164,30 +164,30 @@ export const EmergencyCard: React.FC<EmergencyCardProps> = ({
 
         {/* Automatic Bed Allocation & Appointed Doctor Banner (Shown once accepted!) */}
         {isAccepted && request.allottedBed && (
-          <div className="p-4 rounded-2xl bg-white border-2 border-dawnGreen-border shadow-xs space-y-3">
+          <div className="p-4 rounded-2xl bg-[#E5F5FA] border-2 border-[#C2E5F0] shadow-xs space-y-3">
             <div className="flex items-center gap-3.5 min-w-0">
-              <div className="p-2.5 rounded-xl bg-dawnGreen text-dawnGreen-dark border border-dawnGreen-border shrink-0">
+              <div className="p-2.5 rounded-xl bg-white text-[#004856] border border-[#C2E5F0] shrink-0 shadow-xs">
                 <BedDouble className="w-6 h-6 stroke-[2.5]" />
               </div>
               <div className="min-w-0 flex-1">
-                <span className="text-xs font-black uppercase tracking-wider text-dawnGreen-dark block">
+                <span className="text-xs font-black uppercase tracking-wider text-[#004856] block">
                   Automatically Allotted Bed
                 </span>
-                <strong className="text-base font-black text-slate-950 block leading-snug break-words">
+                <strong className="text-base font-black text-[#003846] block leading-snug break-words">
                   {request.allottedBed}
                 </strong>
               </div>
             </div>
 
-            <div className="pt-3 border-t-2 border-slate-100 flex items-center gap-3.5 min-w-0">
-              <div className="p-2.5 rounded-xl bg-skyBlue text-[#01224F] shrink-0 border border-skyBlue-border">
+            <div className="pt-3 border-t border-[#C2E5F0] flex items-center gap-3.5 min-w-0">
+              <div className="p-2.5 rounded-xl bg-[#004856] text-[#F7A81B] shrink-0 shadow-xs">
                 <Stethoscope className="w-6 h-6 stroke-[2.5]" />
               </div>
               <div className="min-w-0 flex-1">
-                <span className="text-xs font-black uppercase tracking-wider text-[#01224F] block">
+                <span className="text-xs font-black uppercase tracking-wider text-[#004856] block">
                   Appointed Emergency Doctor
                 </span>
-                <strong className="text-base font-black text-slate-950 block leading-snug">
+                <strong className="text-base font-black text-[#003846] block leading-snug">
                   {request.appointedDoctor || "Dr. Arvind Rao"}
                 </strong>
               </div>
@@ -196,20 +196,20 @@ export const EmergencyCard: React.FC<EmergencyCardProps> = ({
         )}
 
         {/* Location & ETA box (Known before arrival) */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-xl bg-skyBlue-light/70 border border-skyBlue-border text-base">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-2xl bg-[#F4FAFD] border-2 border-[#D8EBF2] text-base">
           <div className="flex items-center gap-2.5 text-slate-900 min-w-0">
-            <Navigation className="w-5 h-5 text-deepBlue shrink-0" />
+            <Navigation className="w-5 h-5 text-[#004856] shrink-0" />
             <div className="min-w-0 flex-1">
-              <span className="text-xs uppercase font-black text-slate-600 block">
+              <span className="text-xs uppercase font-black text-slate-500 block">
                 Incoming From Transit Point
               </span>
-              <span className="font-bold text-slate-950 text-sm sm:text-base block truncate">{request.userLocation.address}</span>
+              <span className="font-bold text-[#003846] text-sm sm:text-base block truncate">{request.userLocation.address}</span>
             </div>
           </div>
 
           <div className="flex items-center justify-between sm:justify-end gap-6 shrink-0">
             <div>
-              <span className="text-xs uppercase font-black text-slate-600 block">
+              <span className="text-xs uppercase font-black text-slate-500 block">
                 Distance
               </span>
               <span className="font-black text-slate-950 text-base">
@@ -217,10 +217,10 @@ export const EmergencyCard: React.FC<EmergencyCardProps> = ({
               </span>
             </div>
             <div className="text-right">
-              <span className="text-xs uppercase font-black text-slate-600 block">
+              <span className="text-xs uppercase font-black text-slate-500 block">
                 Estimated Arrival
               </span>
-              <span className="font-black text-[#01224F] text-lg sm:text-xl">
+              <span className="font-black text-[#004856] text-lg sm:text-xl font-mono">
                 {formatEta(request.userLocation.etaMinutes)}
               </span>
             </div>
@@ -370,63 +370,60 @@ export const EmergencyCard: React.FC<EmergencyCardProps> = ({
         )}
 
         {/* Action Controls: Accept / Reject / Arrived / Details */}
-        <div className="pt-4 flex flex-wrap items-center justify-between gap-4 border-t-2 border-slate-200">
+        <div className="pt-4 flex flex-wrap items-center justify-between gap-4 border-t-2 border-[#E8F3F7]">
           <div className="flex flex-wrap items-center gap-3">
             {!isAccepted ? (
               <>
-                <Button
-                  variant="success"
-                  size="lg"
+                <button
+                  type="button"
                   onClick={() => onAcceptCase(request.requestId)}
-                  icon={<CheckCircle className="w-5 h-5" />}
-                  className="font-black text-white text-sm sm:text-base px-5 py-2.5"
+                  className="font-black text-[#002B36] text-sm sm:text-base px-6 py-3 rounded-full bg-[#F7A81B] hover:bg-[#E59508] transition-all flex items-center gap-2 shadow-sm active:scale-95"
                 >
-                  Accept Emergency (Auto-Allots Bed &amp; Doctor)
-                </Button>
+                  <CheckCircle className="w-5 h-5 stroke-[2.5]" />
+                  <span>Accept Emergency (Auto-Allots Bed &amp; Doctor)</span>
+                </button>
 
                 <button
                   type="button"
                   onClick={() => onOpenRejectModal(request)}
-                  className="font-black text-sm sm:text-base px-5 py-2.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-950 border-2 border-rose-300 transition-all flex items-center gap-2 shadow-xs"
+                  className="font-black text-sm sm:text-base px-5 py-3 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-950 border-2 border-rose-200 transition-all flex items-center gap-2 shadow-xs active:scale-95"
                 >
                   <XCircle className="w-5 h-5 text-rose-700 stroke-[2.5]" />
-                  Reject
+                  <span>Reject</span>
                 </button>
               </>
             ) : (
               <div className="flex flex-wrap items-center gap-3">
-                <span className="text-xs sm:text-sm font-black text-slate-700 flex items-center gap-1.5 bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-300">
+                <span className="text-xs sm:text-sm font-black text-slate-700 flex items-center gap-1.5 bg-[#F4FAFD] px-4 py-2 rounded-full border border-[#C2E5F0]">
                   <Lock className="w-4 h-4 text-slate-500" /> Accepted (Rejection locked out)
                 </span>
 
                 {request.status !== "ARRIVED" ? (
-                  <Button
-                    variant="outline"
-                    size="md"
+                  <button
+                    type="button"
                     onClick={() => onMarkArrived(request.id)}
-                    icon={<UserCheck className="w-4 h-4 text-slate-800 stroke-[2.5]" />}
-                    className="font-black text-slate-900 border-2 border-slate-400 hover:bg-slate-50"
+                    className="font-black text-[#004856] text-sm px-5 py-2.5 rounded-full border-2 border-[#004856] hover:bg-[#E5F5FA] transition-all flex items-center gap-2 shadow-xs"
                   >
-                    Mark Patient Arrived
-                  </Button>
+                    <UserCheck className="w-4 h-4 text-[#004856] stroke-[2.5]" />
+                    <span>Mark Patient Arrived</span>
+                  </button>
                 ) : (
-                  <Badge variant="green" size="lg" className="font-black text-sm">
-                    Patient Arrived at Bay
-                  </Badge>
+                  <span className="font-black text-sm px-4 py-1.5 rounded-full bg-emerald-100 text-emerald-950 border border-emerald-300">
+                    ✓ Patient Arrived at Bay
+                  </span>
                 )}
               </div>
             )}
           </div>
 
           <Link href={`/hospital/alert/${request.requestId}`}>
-            <Button
-              variant="coral"
-              size="lg"
-              icon={<ArrowRight className="w-5 h-5" />}
-              className="font-black text-white text-sm sm:text-base px-6 py-2.5 shadow-sm"
+            <button
+              type="button"
+              className="font-black text-white text-sm sm:text-base px-6 py-3 rounded-full bg-[#004856] hover:bg-[#003846] transition-all shadow-sm flex items-center gap-2 active:scale-95"
             >
-              {isAccepted ? "View Next Steps & Instructions" : "View Emergency Details"}
-            </Button>
+              <span>{isAccepted ? "View Next Steps & Instructions" : "View Emergency Details"}</span>
+              <ArrowRight className="w-5 h-5 stroke-[2.5]" />
+            </button>
           </Link>
         </div>
       </div>

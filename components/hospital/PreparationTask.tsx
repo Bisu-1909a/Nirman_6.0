@@ -37,9 +37,9 @@ export const PreparationTask: React.FC<PreparationTaskProps> = ({
   const getRoleIcon = (role: StaffRole) => {
     switch (role) {
       case "Emergency Doctor":
-        return <Stethoscope className="w-5 h-5 text-deepBlue" />;
+        return <Stethoscope className="w-5 h-5 text-[#004856]" />;
       case "Nursing Staff":
-        return <HeartPulse className="w-5 h-5 text-coral" />;
+        return <HeartPulse className="w-5 h-5 text-[#F7A81B]" />;
       case "Reception Coordinator":
         return <Building2 className="w-5 h-5 text-emerald-700" />;
     }
@@ -47,47 +47,47 @@ export const PreparationTask: React.FC<PreparationTaskProps> = ({
 
   return (
     <div
-      className={`rounded-2xl border-2 transition-all duration-200 ${
+      className={`rounded-3xl border-2 transition-all duration-200 ${
         isCompleted
-          ? "bg-dawnGreen/25 border-dawnGreen-border shadow-sm"
+          ? "bg-emerald-50/60 border-emerald-300 shadow-sm"
           : isClaimed
-          ? "bg-skyBlue-light border-skyBlue-border shadow-sm"
-          : "bg-white border-slate-300 hover:border-skyBlue shadow-sm"
+          ? "bg-[#E5F5FA] border-[#C2E5F0] shadow-sm"
+          : "bg-white border-[#D8EBF2] hover:border-[#004856]/40 shadow-sm"
       } p-6 sm:p-7`}
     >
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
         <div className="space-y-3 flex-1">
           {/* Role badge & task status - Larger & High Contrast */}
           <div className="flex flex-wrap items-center gap-2.5">
-            <span className="p-2 rounded-lg bg-slate-100 border border-slate-300">
+            <span className="p-2 rounded-xl bg-white border border-[#D8EBF2] shadow-xs">
               {getRoleIcon(task.assignedRole)}
             </span>
-            <span className="text-xs sm:text-sm font-black px-3 py-1 rounded-md bg-[#01224F] text-white shadow-xs">
+            <span className="text-xs sm:text-sm font-black px-3.5 py-1 rounded-full bg-[#004856] text-white shadow-xs">
               {task.assignedRole}
             </span>
 
             {isCompleted && (
-              <span className="text-xs sm:text-sm font-black px-3 py-1 rounded-md bg-dawnGreen text-dawnGreen-dark border border-dawnGreen-border flex items-center gap-1.5 shadow-xs">
-                <Check className="w-4 h-4 text-dawnGreen-dark stroke-[3]" />
+              <span className="text-xs sm:text-sm font-black px-3.5 py-1 rounded-full bg-emerald-100 text-emerald-950 border border-emerald-300 flex items-center gap-1.5 shadow-xs">
+                <Check className="w-4 h-4 text-emerald-800 stroke-[3]" />
                 Ready &amp; Verified Complete
               </span>
             )}
             {isClaimed && (
-              <span className="text-xs sm:text-sm font-black px-3 py-1 rounded-md bg-skyBlue-light text-[#01224F] border border-skyBlue-border">
+              <span className="text-xs sm:text-sm font-black px-3.5 py-1 rounded-full bg-[#E5F5FA] text-[#004856] border border-[#C2E5F0]">
                 ✓ Claimed by {task.claimedBy}
               </span>
             )}
             {isPending && (
-              <span className="text-xs sm:text-sm text-red-900 font-black flex items-center gap-1.5 px-3 py-1 rounded-md bg-red-100 border border-red-300">
-                <ShieldAlert className="w-4 h-4 text-red-600" />
+              <span className="text-xs sm:text-sm text-amber-950 font-black flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#FFF6E5] border border-[#FCD88A]">
+                <ShieldAlert className="w-4 h-4 text-[#F7A81B]" />
                 Unclaimed &bull; Designated to: {defaultStaff.name}
               </span>
             )}
           </div>
 
-          {/* Title - Larger, ultra-crisp solid black/navy text */}
+          {/* Title - Larger, ultra-crisp solid dark teal text */}
           <h4
-            className={`font-black text-slate-950 tracking-tight leading-snug ${
+            className={`font-black text-[#003846] tracking-tight leading-snug ${
               largeDisplay ? "text-2xl" : "text-lg sm:text-xl"
             }`}
           >
@@ -96,7 +96,7 @@ export const PreparationTask: React.FC<PreparationTaskProps> = ({
 
           {/* Description - Larger, highly readable well-spaced text */}
           <p
-            className={`text-slate-800 font-medium leading-relaxed ${
+            className={`text-slate-700 font-medium leading-relaxed ${
               largeDisplay ? "text-lg" : "text-base"
             }`}
           >
@@ -105,10 +105,10 @@ export const PreparationTask: React.FC<PreparationTaskProps> = ({
 
           {/* Claimed Staff info with prominent name & role */}
           {isClaimed && task.claimedBy && (
-            <div className="flex items-center gap-2.5 text-sm text-slate-900 pt-1.5 font-bold bg-white p-3 rounded-xl border border-skyBlue-border w-fit shadow-xs">
-              <UserCheck className="w-4 h-4 text-emerald-600 shrink-0 stroke-[2.5]" />
+            <div className="flex items-center gap-2.5 text-sm text-slate-900 pt-1.5 font-bold bg-white p-3 rounded-2xl border border-[#C2E5F0] w-fit shadow-xs">
+              <UserCheck className="w-4 h-4 text-emerald-700 shrink-0 stroke-[2.5]" />
               <span>
-                Task Claimed by: <strong className="text-[#01224F] font-black">{task.claimedBy}</strong> ({task.claimedRole || task.assignedRole})
+                Task Claimed by: <strong className="text-[#004856] font-black">{task.claimedBy}</strong> ({task.claimedRole || task.assignedRole})
                 {task.claimedAt && (
                   <span className="text-slate-600 font-medium"> at {formatTimestamp(task.claimedAt)}</span>
                 )}
@@ -117,7 +117,7 @@ export const PreparationTask: React.FC<PreparationTaskProps> = ({
           )}
 
           {isCompleted && task.completedAt && (
-            <div className="flex items-center gap-2.5 text-sm text-emerald-950 pt-1.5 font-black bg-dawnGreen/30 px-3.5 py-2 rounded-xl border border-dawnGreen-border w-fit">
+            <div className="flex items-center gap-2.5 text-sm text-emerald-950 pt-1.5 font-black bg-emerald-50 px-3.5 py-2 rounded-2xl border border-emerald-300 w-fit">
               <Check className="w-4 h-4 text-emerald-800 stroke-[3]" />
               <span>
                 Clinical action verified complete by <strong className="text-slate-950">{task.claimedBy || defaultStaff.name}</strong> at {formatTimestamp(task.completedAt)}
@@ -126,29 +126,27 @@ export const PreparationTask: React.FC<PreparationTaskProps> = ({
           )}
         </div>
 
-        {/* Claim / Complete Action Buttons - Generous sizing */}
+        {/* Claim / Complete Action Buttons - Pill Shaped */}
         <div className="shrink-0 flex items-center gap-3">
           {isPending && (
-            <Button
-              variant="coral"
-              size={largeDisplay ? "xl" : "lg"}
+            <button
+              type="button"
               onClick={() => onClaim(task.id, defaultStaff.name, task.assignedRole)}
-              className="w-full sm:w-auto shadow-sm font-black text-white text-sm sm:text-base px-5 py-3"
+              className="w-full sm:w-auto shadow-sm font-black text-[#002B36] text-sm sm:text-base px-6 py-3 rounded-full bg-[#F7A81B] hover:bg-[#E59508] transition-all active:scale-95"
             >
               Claim Duty as {defaultStaff.name}
-            </Button>
+            </button>
           )}
 
           {isClaimed && onComplete && (
-            <Button
-              variant="success"
-              size={largeDisplay ? "lg" : "md"}
+            <button
+              type="button"
               onClick={() => onComplete(task.id)}
-              icon={<Check className="w-4 h-4 stroke-[3]" />}
-              className="font-black text-sm sm:text-base px-5 py-2.5"
+              className="font-black text-sm sm:text-base px-6 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white transition-all flex items-center gap-2 shadow-xs active:scale-95"
             >
-              Mark Done
-            </Button>
+              <Check className="w-4 h-4 stroke-[3]" />
+              <span>Mark Done</span>
+            </button>
           )}
         </div>
       </div>

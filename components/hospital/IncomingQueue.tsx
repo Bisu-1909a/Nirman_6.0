@@ -86,54 +86,50 @@ export const IncomingQueue: React.FC<IncomingQueueProps> = ({
         </div>
       )}
 
-      {/* Editorial Header (Category filters removed as requested) */}
-      <div className="p-7 rounded-2xl bg-white border-2 border-slate-300 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-5">
+      {/* Editorial Header (Styled in signature GoldenHour Teal & Ice Blue theme) */}
+      <div className="p-7 rounded-3xl bg-[#E5F5FA] border-2 border-[#C2E5F0] shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-5">
         <div>
-          <span className="text-xs sm:text-sm font-black uppercase tracking-wider text-coral block">
-            Emergency Inflow Queue
+          <span className="inline-block text-xs font-black uppercase tracking-wider text-[#004856] bg-white px-3.5 py-1 rounded-full border border-[#C2E5F0] mb-2 shadow-xs">
+            ● Hospital Emergency Inflow Queue
           </span>
-          <h2 className="text-2xl sm:text-3xl font-black text-[#01224F] mt-1">
+          <h2 className="text-2xl sm:text-3xl font-black text-[#003846] tracking-tight">
             Active Emergency Patient Requests ({emergencies.length})
           </h2>
-          <p className="text-base text-slate-700 font-medium mt-1">
+          <p className="text-sm sm:text-base text-slate-700 font-semibold mt-1">
             Real-time advance notice for clinical readiness, bed reservation, and multi-disciplinary team dispatch.
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
-          <Button
-            variant="coral"
-            size="lg"
+        <div className="flex items-center gap-3 shrink-0">
+          <button
             onClick={() => emergencyManager.simulateIncomingEmergency()}
-            icon={<PlusCircle className="w-5 h-5 text-white" />}
-            className="font-black text-white text-base px-5 py-3 shadow-sm"
+            className="flex items-center gap-2 px-6 py-3 rounded-full font-black text-sm text-[#002B36] bg-[#F7A81B] hover:bg-[#E59508] transition-all shadow-sm active:scale-95"
           >
-            Simulate Incoming Case
-          </Button>
+            <PlusCircle className="w-5 h-5 stroke-[2.5]" />
+            <span>Simulate Incoming Case</span>
+          </button>
         </div>
       </div>
 
       {/* Cards List / Grid */}
       {emergencies.length === 0 ? (
-        <div className="p-16 text-center rounded-3xl bg-white border-2 border-slate-300 shadow-sm space-y-4">
-          <div className="w-16 h-16 mx-auto rounded-full bg-dawnGreen flex items-center justify-center text-dawnGreen-dark border-2 border-dawnGreen-border">
+        <div className="p-16 text-center rounded-3xl bg-white border-2 border-[#D8EBF2] shadow-sm space-y-4">
+          <div className="w-16 h-16 mx-auto rounded-full bg-[#E5F5FA] flex items-center justify-center text-[#004856] border-2 border-[#C2E5F0]">
             <CheckCircle2 className="w-10 h-10" />
           </div>
-          <h3 className="text-3xl font-black text-[#01224F]">
+          <h3 className="text-3xl font-black text-[#003846]">
             All Resuscitation Bays Clear
           </h3>
           <p className="text-base text-slate-700 max-w-lg mx-auto font-medium leading-relaxed">
             Emergency department readiness standby. Any incoming emergency request will trigger a real-time notification here.
           </p>
-          <Button
-            variant="coral"
-            size="lg"
+          <button
             onClick={() => emergencyManager.simulateIncomingEmergency()}
-            icon={<BellRing className="w-5 h-5 text-white" />}
-            className="font-black text-white text-base px-6 py-3 mt-2 shadow-sm"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-full font-black text-sm text-[#002B36] bg-[#F7A81B] hover:bg-[#E59508] transition-all shadow-sm mt-2"
           >
-            Trigger Demo Emergency
-          </Button>
+            <BellRing className="w-5 h-5 stroke-[2.5]" />
+            <span>Trigger Demo Emergency</span>
+          </button>
         </div>
       ) : (
         <div

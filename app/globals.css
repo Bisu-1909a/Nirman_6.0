@@ -3,13 +3,13 @@
 @tailwind utilities;
 
 :root {
-  --background: #FFF6F2;
-  --foreground: #0F172A;
+  --background: #F4FAFD;
+  --foreground: #002B36;
 }
 
 body {
-  color: #0F172A;
-  background-color: #FFF6F2;
+  color: #002B36;
+  background-color: #F4FAFD;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -26,12 +26,12 @@ p, span, h1, h2, h3, h4, h5, h6, label, div {
   height: 7px;
 }
 ::-webkit-scrollbar-track {
-  background: #FFF6F2;
+  background: #F4FAFD;
 }
 ::-webkit-scrollbar-thumb {
-  background: #3B62AB;
+  background: #004856;
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #0B2545;
+  background: #002B36;
 }
